@@ -1,0 +1,3 @@
+
+
+- NCurses game and solver interface
