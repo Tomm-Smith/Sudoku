@@ -8,9 +8,10 @@ Notes:
 - Detachable, attachable, and right/left click number placement options. 
 - Right/Left click options would show a number drop down respectively with left
   being answers and right being notes.
-  EASTER EGG: Problem 28 displays and solves on the grid when a sequence is 
-  achieved in the About page.
+  EASTER EGG: 
 - Solving should actively show the number changes as the algorithm works.
+    - Enable/Disable
+    - Speed control
 """
 
 import tkinter as tk
@@ -18,30 +19,86 @@ import tkinter as tk
 
 class GUI:
     def __init__(self):
-        self.root = tk.tK()
+        self.root = tk.Tk()
+        self.root.config(bg="red")
         
-        grid_x = 500
-        grid_y = 500
+        # +6 for unit seperation
+        self.grid_x = 458 + 6
+        self.grid_y = 458 + 6
         
-        # File Menu
+        self.block_x = 50
+        self.block_y = 50
         
-        # Canvas
-        grid = tk.Canvas(root, grid_x, grid_y)
-        grid.pack()
+        self.__gui__()
+    
+    def __gui__(self):
+        self.__draw_grid__()
+    
+    def __draw_grid__(self):
+        ### Draw grid border
+        self.grid_bd = tk.Canvas(self.root, width=self.grid_x + 4, \
+                                 height=self.grid_y + 4, \
+                                 bd=0, highlightthickness=0)
+        self.grid_bd.pack()
+        
+        # North and West grey border lines
+        self.grid_bd.create_line(0, 0, self.grid_x + 4, 0, fill="#a0a0a0")
+        self.grid_bd.create_line(0, 1, self.grid_x + 4, 1, fill="#a0a0a0")
+        self.grid_bd.create_line(0, 0, 0, self.grid_y + 4, fill="#a0a0a0")
+        self.grid_bd.create_line(1, 0, 1, self.grid_y + 4, fill="#a0a0a0")
+        
+        # East and South white border lines
+        self.grid_bd.create_line(self.grid_x + 2, 2, \
+                                 self.grid_x + 2, self.grid_y + 3, \
+                                 fill="#ffffff")
+        self.grid_bd.create_line(self.grid_x + 3, 2, \
+                                 self.grid_x + 3, self.grid_y + 4, \
+                                 fill="#ffffff")
+        self.grid_bd.create_line(2, self.grid_y + 2, \
+                                 self.grid_x + 2, self.grid_y + 2, \
+                                 fill="#ffffff")
+        self.grid_bd.create_line(2, self.grid_y + 3, \
+                                 self.grid_x + 3, self.grid_y + 3, \
+                                 fill="#ffffff")
+        
+        ### Draw the grid
+        self.grid = tk.Canvas(self.grid_bd, width=self.grid_x, \
+                              height=self.grid_y, \
+                              bd=0, highlightthickness=0)
+        self.grid_bd.create_window(2, 2, anchor="nw", window=self.grid)
+        
+        x = 0
+        y = 0
+        m = x
+        
+        for i in range(1, 9):
+            m += self.block_x
+            
+            # Pad the units with 3 px
+            if i == 3 or i == 6:
+                self.grid.create_line(m - 1, y, m - 1, self.grid_y)
+                self.grid.create_line(m + 1, y, m + 1 , self.grid_y)
+                self.grid.create_line(x, m - 1, self.grid_x, m - 1)
+                self.grid.create_line(x, m + 1, self.grid_x, m + 1)
+            
+            self.grid.create_line(m, y, m, self.grid_y)
+            self.grid.create_line(x, m, self.grid_x, m)
+            
+            m += 1
     
     def __events__(self):
         None
     
-    left_click(self):
+    def left_click(self):
         None
         
-    right_click(self):
+    def right_click(self):
         None
         
-    generate(self):
+    def generate(self):
         None
         
-    solve(self):
+    def solve(self):
         None
         
         
