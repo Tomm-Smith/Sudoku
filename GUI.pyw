@@ -15,12 +15,12 @@ Notes:
 """
 
 import tkinter as tk
-
+debug = True
 
 class GUI:
     def __init__(self):
         self.root = tk.Tk()
-        self.root.config(bg="red")
+        self.root.resizable(width=False, height=False)
         
         # +6 for unit seperation
         self.grid_x = 458 + 6
@@ -29,9 +29,50 @@ class GUI:
         self.block_x = 50
         self.block_y = 50
         
+        self.cand_img = [None for i in range(9)]
+        self.cand_img[0] = tk.PhotoImage(file="img/cand-1.gif")
+        self.cand_img[1] = tk.PhotoImage(file="img/cand-2.gif")
+        self.cand_img[2] = tk.PhotoImage(file="img/cand-3.gif")
+        self.cand_img[3] = tk.PhotoImage(file="img/cand-4.gif")
+        self.cand_img[4] = tk.PhotoImage(file="img/cand-5.gif")
+        self.cand_img[5] = tk.PhotoImage(file="img/cand-6.gif")
+        self.cand_img[6] = tk.PhotoImage(file="img/cand-7.gif")
+        self.cand_img[7] = tk.PhotoImage(file="img/cand-8.gif")
+        self.cand_img[8] = tk.PhotoImage(file="img/cand-9.gif")
+        
+        self.peer_img = [None for i in range(9)]
+        self.peer_img[0] = tk.PhotoImage(file="img/peer-1.gif")
+        self.peer_img[1] = tk.PhotoImage(file="img/peer-2.gif")
+        self.peer_img[2] = tk.PhotoImage(file="img/peer-3.gif")
+        self.peer_img[3] = tk.PhotoImage(file="img/peer-4.gif")
+        self.peer_img[4] = tk.PhotoImage(file="img/peer-5.gif")
+        self.peer_img[5] = tk.PhotoImage(file="img/peer-6.gif")
+        self.peer_img[6] = tk.PhotoImage(file="img/peer-7.gif")
+        self.peer_img[7] = tk.PhotoImage(file="img/peer-8.gif")
+        self.peer_img[8] = tk.PhotoImage(file="img/peer-9.gif")
+        
+        # Image garbage collection
+        img_g = []
+        
+        ### GUI Methods
         self.__gui__()
+        
+        self.draw_imgs()
     
     def __gui__(self):
+        self.menubar = tk.Menu(self.root)
+        
+        self.file = tk.Menu(self.menubar, tearoff=0)
+        self.file.add_command(label="Open", command=None)
+        self.file.add_command(label="Close", command=None)
+        self.menubar.add_cascade(label="File", menu=self.file)
+        
+        if debug:
+            None
+            
+        self.root.config(menu=self.menubar)
+        
+        
         self.__draw_grid__()
     
     def __draw_grid__(self):
@@ -61,7 +102,7 @@ class GUI:
                                  self.grid_x + 3, self.grid_y + 3, \
                                  fill="#ffffff")
         
-        ### Draw the grid
+        ### Draw grid
         self.grid = tk.Canvas(self.grid_bd, width=self.grid_x, \
                               height=self.grid_y, \
                               bd=0, highlightthickness=0)
@@ -74,15 +115,18 @@ class GUI:
         for i in range(1, 9):
             m += self.block_x
             
-            # Pad the units with 3 px
-            if i == 3 or i == 6:
-                self.grid.create_line(m - 1, y, m - 1, self.grid_y)
-                self.grid.create_line(m + 1, y, m + 1 , self.grid_y)
-                self.grid.create_line(x, m - 1, self.grid_x, m - 1)
-                self.grid.create_line(x, m + 1, self.grid_x, m + 1)
-            
+            # Peer dividors
             self.grid.create_line(m, y, m, self.grid_y)
             self.grid.create_line(x, m, self.grid_x, m)
+
+            # 3px unit dividors
+            if i == 3 or i == 6:
+                self.grid.create_line(m + 1, y, m + 1, self.grid_y)
+                self.grid.create_line(m + 2, y, m + 2 , self.grid_y)
+                self.grid.create_line(x, m + 1, self.grid_x, m + 1)
+                self.grid.create_line(x, m + 2, self.grid_x, m + 2)
+                
+                m += 2
             
             m += 1
     
@@ -101,6 +145,14 @@ class GUI:
     def solve(self):
         None
         
+    ### DEBUG ###
+    def draw_imgs(self):
+        x = 6
+        y = 3
+        for i in range(len(self.cand_img)):
+            self.grid.create_image(x, y, image=self.cand_img[i])
+            x += 10 + 6
+            y += 12 + 3
         
 if __name__ == "__main__":
     gui = GUI()
