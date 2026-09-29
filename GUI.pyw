@@ -26,8 +26,8 @@ class GUI:
         self.grid_x = 458 + 6
         self.grid_y = 458 + 6
         
-        self.block_x = 50
-        self.block_y = 50
+        self.block_x = 51
+        self.block_y = 51
         
         self.cand_img = [None for i in range(9)]
         self.cand_img[0] = tk.PhotoImage(file="img/cand-1.gif")
@@ -56,9 +56,7 @@ class GUI:
         
         ### GUI Methods
         self.__gui__()
-        
-        self.draw_imgs()
-    
+           
     def __gui__(self):
         self.menubar = tk.Menu(self.root)
         
@@ -68,7 +66,9 @@ class GUI:
         self.menubar.add_cascade(label="File", menu=self.file)
         
         if debug:
-            None
+            self.debug = tk.Menu(self.menubar, tearoff=0)
+            self.debug.add_command(label="draw_imgs()", command=self.draw_imgs)
+            self.menubar.add_cascade(label="Debug", menu=self.debug)
             
         self.root.config(menu=self.menubar)
         
@@ -147,13 +147,21 @@ class GUI:
         
     ### DEBUG ###
     def draw_imgs(self):
-        x = 6
-        y = 3
-        for i in range(len(self.cand_img)):
-            self.grid.create_image(x, y, image=self.cand_img[i])
-            x += 10 + 6
-            y += 12 + 3
+        x = 5
+        y = 8         
+        step = 0
         
+        # 16px, 16px, 17px
+        for p in range(3):
+            for l in range(3):
+                self.grid.create_image(x, y, image=self.cand_img[step])
+                
+                step += 1
+                x += 16
+                
+            x = 5
+            y += 16
+            
 if __name__ == "__main__":
     gui = GUI()
     gui.root.mainloop()
