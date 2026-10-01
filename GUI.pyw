@@ -60,19 +60,45 @@ class GUI:
     def __gui__(self):
         self.menubar = tk.Menu(self.root)
         
+        # File
         self.file = tk.Menu(self.menubar, tearoff=0)
         self.file.add_command(label="Open", command=None)
         self.file.add_command(label="Close", command=None)
         self.menubar.add_cascade(label="File", menu=self.file)
         
+        # Daily
+        self.daily = tk.Menu(self.menubar, tearoff=0)
+        self.daily.add_command(label="New York Times", command=None)
+        self.daily.add_command(label="USA Today", command=None)
+        self.daily.add_command(label="Washington Post", command=None)
+        self.daily.add_command(label="AARP", command=None)
+        self.daily.add_command(label="Sudoku.com", command=None)
+        self.daily.add_command(label="dailysudoku.com", command=None)
+        self.daily.add_command(label="daily-sudoku.com", command=None)
+        self.menubar.add_cascade(label="Daily", menu=self.daily)
+
+        # Settings
+        self.settings = tk.Menu(self.menubar, tearoff=0)
+        # Drop down
+        self.settings.add_command(label="Loop Speed", command=None)
+        self.settings.add_command(label="Solve Loop", command=None)
+        # Drop down
+        self.settings.add_command(label="Theme", command=None)
+        self.menubar.add_cascade(label="Settings", menu=self.settings)
+        
+        # About Me
+        self.about = tk.Menu(self.menubar, tearoff=0)
+        self.about.add_command(label="About Me", command=None)
+        self.menubar.add_cascade(label="About", menu=self.about)
+        
+        # Debug
         if debug:
             self.debug = tk.Menu(self.menubar, tearoff=0)
-            self.debug.add_command(label="draw_imgs()", command=self.draw_imgs)
+            self.debug.add_command(label="draw_cands()", command=self.draw_cands)
             self.menubar.add_cascade(label="Debug", menu=self.debug)
             
         self.root.config(menu=self.menubar)
-        
-        
+                
         self.__draw_grid__()
     
     def __draw_grid__(self):
@@ -138,17 +164,10 @@ class GUI:
         
     def right_click(self):
         None
-        
-    def generate(self):
-        None
-        
-    def solve(self):
-        None
-        
-    ### DEBUG ###
-    def draw_imgs(self):
-        x = 5
-        y = 8         
+    
+    def draw_cands(self):
+        x = 8
+        y = 9       
         step = 0
         
         # 16px, 16px, 17px
@@ -159,8 +178,23 @@ class GUI:
                 step += 1
                 x += 16
                 
-            x = 5
-            y += 16
+            x = 9
+            y += 16        
+    
+    def add_cand(self):
+        None
+        
+    def del_cand(self):
+        None
+    
+    def generate(self):
+        None
+        
+    def solve(self):
+        None
+        
+    ### DEBUG ###
+
             
 if __name__ == "__main__":
     gui = GUI()
