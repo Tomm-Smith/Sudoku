@@ -26,8 +26,19 @@ class GUI:
         self.grid_x = 458 + 6
         self.grid_y = 458 + 6
         
-        self.block_x = 51
-        self.block_y = 51
+        self.block_x = 50
+        self.block_y = 50
+        
+        self.grid = [[0, 1, 2, 3, 4, 5, 6, 7, 8, 9],
+                     [0, 1, 2, 3, 4, 5, 6, 7, 8, 9],
+                     [0, 1, 2, 3, 4, 5, 6, 7, 8, 9],
+                     [0, 1, 2, 3, 4, 5, 6, 7, 8, 9],
+                     [0, 1, 2, 3, 4, 5, 6, 7, 8, 9],
+                     [0, 1, 2, 3, 4, 5, 6, 7, 8, 9],
+                     [0, 1, 2, 3, 4, 5, 6, 7, 8, 9],
+                     [0, 1, 2, 3, 4, 5, 6, 7, 8, 9],
+                     [0, 1, 2, 3, 4, 5, 6, 7, 8, 9]
+                    ]
         
         self.cand_img = [None for i in range(9)]
         self.cand_img[0] = tk.PhotoImage(file="img/cand-1.gif")
@@ -94,7 +105,7 @@ class GUI:
         # Debug
         if debug:
             self.debug = tk.Menu(self.menubar, tearoff=0)
-            self.debug.add_command(label="draw_cands()", command=self.draw_cands)
+            self.debug.add_command(label="draw_cands()", command=self.debug_)
             self.menubar.add_cascade(label="Debug", menu=self.debug)
             
         self.root.config(menu=self.menubar)
@@ -157,7 +168,9 @@ class GUI:
             m += 1
     
     def __events__(self):
-        None
+        if self.debug.coords == True:
+            self.root.bind("<Button-1>", self.pointer_coords)
+            
     
     def left_click(self):
         None
@@ -179,13 +192,16 @@ class GUI:
                 x += 16
                 
             x = 9
-            y += 16        
-    
-    def add_cand(self):
-        None
+            y += 16
+
+        # Hide candidates
         
-    def del_cand(self):
-        None
+    
+    def show_cand(self, c):
+        self.grid.itemconfig(c, state="normal")
+        
+    def hide_cand(self, c):
+        self.grid.itemconfig(c, state="hidden")
     
     def generate(self):
         None
@@ -194,7 +210,59 @@ class GUI:
         None
         
     ### DEBUG ###
-
+    def debug_(self):
+        """
+        x = 8
+        y = 9       
+        step = 0
+        
+        # 16px, 16px, 17px
+        for p in range(3):
+            for l in range(3):
+                self.grid.create_image(x, y, image=self.cand_img[step])
+                
+                step += 1
+                x += 16
+                
+            x = 9
+            y += 16
+        
+        
+        ###################
+        """
+        x = 8
+        y = 9
+        step = 0
+        unit = 1
+        
+        for uy in range(3):
+            for ux in range(3):
+                for y_ in range(3):
+                    for x_ in range(3):
+                        print(f"{uy} {ux} {y_} {x_}: step: {step}, unit: {unit}, x: {x}, y: {y}")
+                        self.grid.create_image(x, y, image=self.cand_img[step])
+                        x += 16
+                        step += 1
+                        
+                    x = 9
+                    y += 16
+                    
+                unit += 1
+                step = 0
+                x = (50 * unit + 1) + 8
+                y = 9
+                
+            x = 8
+            y = (50 * unit + 1) + 9
+        #"""
+        
+        def pointer_coords(self):
+            if self.debug.p_coords == True:
+                self.root.unbind("<Button-1>")
+            else:
+                self.root.bind("<Button-1>", self.pointer_coords)
+                
+            
             
 if __name__ == "__main__":
     gui = GUI()
