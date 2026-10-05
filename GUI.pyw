@@ -23,8 +23,8 @@ class GUI:
         self.root.resizable(width=False, height=False)
         
         # +6 for unit seperation
-        self.grid_x = 458 + 6
-        self.grid_y = 458 + 6
+        self.grid_x = 456 + 6
+        self.grid_y = 456 + 6
         
         self.block_x = 50
         self.block_y = 50
@@ -128,16 +128,16 @@ class GUI:
         # East and South white border lines
         self.grid_bd.create_line(self.grid_x + 2, 2, \
                                  self.grid_x + 2, self.grid_y + 3, \
-                                 fill="#ffffff")
+                                 fill="#a0a0a0")
         self.grid_bd.create_line(self.grid_x + 3, 2, \
                                  self.grid_x + 3, self.grid_y + 4, \
-                                 fill="#ffffff")
+                                 fill="#a0a0a0")
         self.grid_bd.create_line(2, self.grid_y + 2, \
                                  self.grid_x + 2, self.grid_y + 2, \
-                                 fill="#ffffff")
+                                 fill="#a0a0a0")
         self.grid_bd.create_line(2, self.grid_y + 3, \
                                  self.grid_x + 3, self.grid_y + 3, \
-                                 fill="#ffffff")
+                                 fill="#a0a0a0")
         
         ### Draw grid
         self.grid = tk.Canvas(self.grid_bd, width=self.grid_x, \
@@ -230,30 +230,25 @@ class GUI:
         
         ###################
         """
-        x = 8
+        x = 7
         y = 9
+        xp = 5
+        yp = 4
         step = 0
         unit = 1
-        
-        for uy in range(3):
-            for ux in range(3):
-                for y_ in range(3):
-                    for x_ in range(3):
-                        print(f"{uy} {ux} {y_} {x_}: step: {step}, unit: {unit}, x: {x}, y: {y}")
-                        self.grid.create_image(x, y, image=self.cand_img[step])
-                        x += 16
-                        step += 1
-                        
-                    x = 9
-                    y += 16
-                    
-                unit += 1
-                step = 0
-                x = (50 * unit + 1) + 8
-                y = 9
+
+        for y_ in range(3):
+            for x_ in range(3):
+                self.grid.create_image(x, y, image=self.cand_img[step])
+                x += 16
+                step += 1
                 
-            x = 8
-            y = (50 * unit + 1) + 9
+            x = 9
+            y += 16
+            
+        unit += 1
+        step = 0
+
         #"""
         
         def pointer_coords(self):
