@@ -109,8 +109,10 @@ class GUI:
             self.menubar.add_cascade(label="Debug", menu=self.debug)
             
         self.root.config(menu=self.menubar)
-                
+        
+        ### Call GUI drawing methods
         self.__draw_grid__()
+        self.__draw_candidates__()
     
     def __draw_grid__(self):
         ### Draw grid border
@@ -167,35 +169,57 @@ class GUI:
             
             m += 1
     
+    def __draw_candidates__(self):
+        """
+        - 10x12 candidate blocks
+        - 5px padding on x
+        - 1 px margin, 3px padding on y
+        """
+        x = 5
+        y = 4
+
+        xx = x
+        yy = y
+        
+        for gy in range(1, 10):
+            xp = 0
+            
+            for gx in range(1, 10):
+                # Peer population
+                step = 0
+                
+                for _ in range(3): 
+                    for _ in range(3):
+                        self.grid.create_image(xx + (10 / 2) + xp, \
+                                               yy + (12 / 2), \
+                                               image=self.cand_img[step])
+                        step += 1
+                        xx += 15
+                    
+                    xx = 51 * (gx - 1) + x
+                    yy += 15
+                
+                xx = 51 * gx + x
+                yy = 51 * (gy - 1) + y
+            
+                if gx == 3 or gx == 6:
+                    xp += 2
+                    
+            if gy == 3 or gy == 6:
+                y += 2
+                
+            xx = x
+            yy = 51 * gy + y
+    
     def __events__(self):
         if self.debug.coords == True:
             self.root.bind("<Button-1>", self.pointer_coords)
-            
-    
+               
     def left_click(self):
         None
         
     def right_click(self):
         None
-    
-    def draw_cands(self):
-        x = 8
-        y = 9       
-        step = 0
-        
-        # 16px, 16px, 17px
-        for p in range(3):
-            for l in range(3):
-                self.grid.create_image(x, y, image=self.cand_img[step])
-                
-                step += 1
-                x += 16
-                
-            x = 9
-            y += 16
-
-        # Hide candidates
-        
     
     def show_cand(self, c):
         self.grid.itemconfig(c, state="normal")
@@ -273,12 +297,14 @@ class GUI:
         yy = y
         
         for gy in range(1, 10):
+            xp = 0
+            
             for gx in range(1, 10):
                 # Peer population
                 step = 0
-                for _ in range(3):
+                for _ in range(3): 
                     for _ in range(3):
-                        self.grid.create_image(xx + (10 / 2), \
+                        self.grid.create_image(xx + (10 / 2) + xp, \
                                                yy + (12 / 2), \
                                                image=self.cand_img[step])
                         print(f"gy:{gy} gx:{gx} - xx: {xx} yy: {yy} step: {step} drew: x{xx+(10/2)}y{yy+(12/2)}")
@@ -291,16 +317,22 @@ class GUI:
                 xx = 51 * gx + x
                 yy = 51 * (gy - 1) + y
             
+                if gx == 3 or gx == 6:
+                    xp += 2
+                    
+            if gy == 3 or gy == 6:
+                y += 2
+                
             xx = x
             yy = 51 * gy + y
             
         #"""
         
-        def pointer_coords(self):
-            if self.debug.p_coords == True:
-                self.root.unbind("<Button-1>")
-            else:
-                self.root.bind("<Button-1>", self.pointer_coords)
+    def pointer_coords(self):
+        if self.debug.p_coords == True:
+            self.root.unbind("<Button-1>")
+        else:
+            self.root.bind("<Button-1>", self.pointer_coords)
                 
             
             
