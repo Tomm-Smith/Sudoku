@@ -211,45 +211,68 @@ class GUI:
         
     ### DEBUG ###
     def debug_(self):
-        """
-        x = 8
-        y = 9       
+        #"""
+        x = 5
+        y = 4
         step = 0
+
+        xx = x
+        yy = y
         
-        # 16px, 16px, 17px
-        for p in range(3):
-            for l in range(3):
-                self.grid.create_image(x, y, image=self.cand_img[step])
-                
+        for _ in range(3):
+            for _ in range(3):
+                self.grid.create_image(xx + (10 / 2), \
+                                       yy + (12 / 2), \
+                                       image=self.cand_img[step])
                 step += 1
-                x += 16
+                xx += 15
                 
-            x = 9
-            y += 16
+            xx = x
+            yy += 15
         
         
         ###################
         """
+        
+        # 2px border, 5px padding
         x = 7
-        y = 9
-        xp = 5
-        yp = 4
-        step = 0
-        unit = 1
-
-        for y_ in range(3):
-            for x_ in range(3):
-                self.grid.create_image(x, y, image=self.cand_img[step])
-                x += 16
-                step += 1
-                
-            x = 9
-            y += 16
+        y = 7
+        y_pad = 1
+        
+        xx = x
+        yy = y
+        
+        # Iterate units
+        for gy in range(1, 10):
+            # Y unit border
+            if gy == 4 or gy == 7:
+                yy += 2
             
-        unit += 1
-        step = 0
-
-        #"""
+            for gx in range(1, 10):
+                # X unit border
+                if gx == 4 or gx == 7: 
+                    xx += 2
+            
+            
+                # Populate peers, loop x and step y
+                peer = 0
+                yy += y_pad
+                for _ in range(3):
+                    for _ in range(3):
+                        self.grid.create_image(xx, yy, image=self.cand_img[peer])
+                        
+                        peer += 1
+                        xx += 16
+                        
+                    xx = 9
+                    yy += 16
+                yy += y_pad
+            
+            yy = y
+            
+        xx = x
+        
+        """
         
         def pointer_coords(self):
             if self.debug.p_coords == True:
