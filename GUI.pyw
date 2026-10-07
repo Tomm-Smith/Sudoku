@@ -211,7 +211,7 @@ class GUI:
         
     ### DEBUG ###
     def debug_(self):
-        #"""
+        """ #######    STEP 1    ####### - Single unit, candidate population
         x = 5
         y = 4
         step = 0
@@ -231,48 +231,70 @@ class GUI:
             yy += 15
         
         
-        ###################
+        ###########################
         """
         
-        # 2px border, 5px padding
-        x = 7
-        y = 7
-        y_pad = 1
-        
+        """ #######    STEP 2    ####### - Grid population with misalignment
+        x = 5
+        y = 4
+
         xx = x
         yy = y
         
-        # Iterate units
         for gy in range(1, 10):
-            # Y unit border
-            if gy == 4 or gy == 7:
-                yy += 2
-            
             for gx in range(1, 10):
-                # X unit border
-                if gx == 4 or gx == 7: 
-                    xx += 2
-            
-            
-                # Populate peers, loop x and step y
-                peer = 0
-                yy += y_pad
+                # Peer population
+                step = 0
                 for _ in range(3):
                     for _ in range(3):
-                        self.grid.create_image(xx, yy, image=self.cand_img[peer])
-                        
-                        peer += 1
-                        xx += 16
-                        
-                    xx = 9
-                    yy += 16
-                yy += y_pad
+                        self.grid.create_image(xx + (10 / 2), \
+                                               yy + (12 / 2), \
+                                               image=self.cand_img[step])
+                        print(f"gy:{gy} gx:{gx} - xx: {xx} yy: {yy} step: {step} drew: x{xx+(10/2)}y{yy+(12/2)}")
+                        step += 1
+                        xx += 15
+                    
+                    xx = 51 * (gx - 1) + x
+                    yy += 15
+                
+                xx = 51 * gx + x
+                yy = 51 * (gy - 1) + y
             
-            yy = y
-            
-        xx = x
+            xx = x
+            yy = 51 * gy + y
         
         """
+        
+        #""" #######    STEP 3    #######
+        x = 5
+        y = 4
+
+        xx = x
+        yy = y
+        
+        for gy in range(1, 10):
+            for gx in range(1, 10):
+                # Peer population
+                step = 0
+                for _ in range(3):
+                    for _ in range(3):
+                        self.grid.create_image(xx + (10 / 2), \
+                                               yy + (12 / 2), \
+                                               image=self.cand_img[step])
+                        print(f"gy:{gy} gx:{gx} - xx: {xx} yy: {yy} step: {step} drew: x{xx+(10/2)}y{yy+(12/2)}")
+                        step += 1
+                        xx += 15
+                    
+                    xx = 51 * (gx - 1) + x
+                    yy += 15
+                
+                xx = 51 * gx + x
+                yy = 51 * (gy - 1) + y
+            
+            xx = x
+            yy = 51 * gy + y
+            
+        #"""
         
         def pointer_coords(self):
             if self.debug.p_coords == True:
