@@ -14,20 +14,7 @@ class Generator:
                        [0,0,0,0,0,0,0,0,0], [0,0,0,0,0,0,0,0,0], [0,0,0,0,0,0,0,0,0],
                        [0,0,0,0,0,0,0,0,0], [0,0,0,0,0,0,0,0,0], [0,0,0,0,0,0,0,0,0]
                       ]
-        
-    def populate_matrix(self):
-        """Populate the matrix with random numbers that only harmonize on the 
-        X axis.
-        """
-        
-        for y in range(9):
-            nums = [i for i in range(1, 10)]
-            
-            for x in range(9):
-                n = nums.pop(random.randint(0, len(nums)-1))
-                self.matrix[y][x] = n
-                
-                
+
     def offset_cascade(self):
         """Populate the matrix using the Offset Cascade method of calculating
         3 axis harmony via a fixed routine. 
@@ -90,8 +77,17 @@ class Generator:
                                [2,3,1,8,9,7,5,6,4], [5,6,4,2,3,1,8,9,7], [8,9,7,6,5,4,2,3,1]
                               ]
 
+    def populate_matrix(self):
+        """Populate the matrix with random numbers that only harmonize on the 
+        X axis.
+        """
         
-
+        for y in range(9):
+            nums = [i for i in range(1, 10)]
+            
+            for x in range(9):
+                n = nums.pop(random.randint(0, len(nums)-1))
+                self.matrix[y][x] = n
 
     def print_matrix(self, matrix):
         """Considering a multidimmensional matrix as grid, display the matrix

@@ -325,17 +325,16 @@ class GUI:
                 
             xx = x
             yy = 51 * gy + y
-            
+
         #"""
-        
+
     def pointer_coords(self):
         if self.debug.p_coords == True:
             self.root.unbind("<Button-1>")
         else:
             self.root.bind("<Button-1>", self.pointer_coords)
-                
-            
-            
+
+  
 if __name__ == "__main__":
     gui = GUI()
     gui.root.mainloop()

@@ -3,16 +3,75 @@
 Sudoku - A simple GUI Sudoku game/tool designed in core Python. The intent being
 to explore the mathematical harmony of Sudoku and matrix processing.
 
-## [0.0.1] - yyyy-mm-dd
+## [0.1.0][DEV] - 2026-10-07
 
 ### Added
 
-- Generator() class (cli_matrix.pyw: A class to provide all needed functions for Sudoku
-  - self.vanilla_matrix: A vanilla Sudoku matrix generated using Offset Cascade
-  - populate_matrix(): 
-  - print_matrix(): 
-  - offset_cascade(): First effort in creating a dynamic sudoku map generator
+- GUI::__draw_candidates__(): Final code for candidate image generation and 
+  refinement of code to adjust for 3px line separating units.
+  
+### Changed
 
-- GUI() class (gui.pyw): Basic GUI structure for UI development and refinement
+- Reorganized Generator() class in cli_matrix.pyw
+  
+## [0.0.5][DEV] - 2026-10-07
 
-[0.0.1]: 
+### Added
+
+- GUI::debug_(): - Method used to experiment with candidate drawing
+- grid[] - Rough matrix placeholder for future design of grid peer tracking
+
+### Changed
+
+- Numerous changes to GUI::debug_() in development of proper candidate image drawing
+
+## [0.0.4][DEV] - 2026-10-01
+
+### Changed
+
+- Added options for rough "road map" in File menu layout and functionality.
+- Developed crude functionality of drawing candidate images in units
+
+## [0.0.3][DEV] - 2026-09-26
+
+### Added
+
+- ./img
+  - All candidate and peer images for GUI drawing
+  - Font Dimensions.xcf for dimensional index/layout
+- GUI.pyw:
+  - cand_img[] and peer_img[] image arrays.
+  - Began File menu structuring.
+
+## Changed
+
+- Refined drawing of the grid lines and unit separators on Sudoku grid.
+
+## [0.0.2][DEV] - 2026-09-23
+
+### Added
+
+- __gui__(): Restructuring GUI code for maturity.
+- __draw_grid__(): tk.Canvas layout and Sudoku grid drawing.
+- ./sandbox - Experiments with different solving algorithms.
+
+## [0.0.1][DEV] - 2026-07-12
+
+### Added
+
+- Generator() class (cli_matrix.pyw): A class to provide processing functions for Sudoku
+  - offset_cascade(): Experiment in creating a dynamic sudoku map generator.
+  - populate_matrix(): Supportive code for populating/generating the matrix.
+  - print_matrix(): Supportive display code for rendering easier to read matrix
+					data.
+- ./sandbox - A general sandbox area for experimenting with solving methodology
+  and procedure.
+
+- GUI() class (gui.pyw): Basic GUI structure
+
+[0.1.0][DEV]: 7a0068ba1f0078ff5a8ff3559d67d8ad2e0e0713
+[0.0.5][DEV]: 46a72d2807a0f8d51faff9c3988649fe235e1ed4
+[0.0.4][DEV]: e278f220bacaf02079d6df8aca266290c67f7ae7
+[0.0.3][DEV]: 965783919ace19a0e4beabb380c57ac5bee2f228
+[0.0.2][DEV]: 90ac656edc602cf658a57151dfc7ee3e0f1d6b5c
+[0.0.1][DEV]: 8309c8bc22d9fe2fc3dd32e1c69d635d09d74250
