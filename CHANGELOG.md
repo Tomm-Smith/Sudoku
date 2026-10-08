@@ -3,12 +3,26 @@
 Sudoku - A simple GUI Sudoku game/tool designed in core Python. The intent being
 to explore the mathematical harmony of Sudoku and matrix processing.
 
+## [0.1.1][DEV] - 2026-10-08
+
+### Added
+
+- GUI::candidates[][][] - 3 Dimensional array for use in displaying candidate
+  selections.
+
+### Changed
+
+- GUI::__draw_candidates__() - Integrated self.candidates list population and 
+  numeric step tracking for list reference.
+- GUI::show_cands() - Encorporated use of TAGS in image elements to show/hide.
+  GUI::hide_cands() /
+
 ## [0.1.0][DEV] - 2026-10-07
 
 ### Added
 
 - GUI::__draw_candidates__(): Final code for candidate image generation and 
-  refinement of code to adjust for 3px line separating units.
+  refinement of code to adjust for 3px line, separating units.
   
 ### Changed
 
@@ -69,6 +83,7 @@ to explore the mathematical harmony of Sudoku and matrix processing.
 
 - GUI() class (gui.pyw): Basic GUI structure
 
+[0.1.1][DEV]: 
 [0.1.0][DEV]: 7a0068ba1f0078ff5a8ff3559d67d8ad2e0e0713
 [0.0.5][DEV]: 46a72d2807a0f8d51faff9c3988649fe235e1ed4
 [0.0.4][DEV]: e278f220bacaf02079d6df8aca266290c67f7ae7

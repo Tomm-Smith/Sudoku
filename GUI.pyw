@@ -29,16 +29,21 @@ class GUI:
         self.block_x = 50
         self.block_y = 50
         
-        self.grid = [[0, 1, 2, 3, 4, 5, 6, 7, 8, 9],
-                     [0, 1, 2, 3, 4, 5, 6, 7, 8, 9],
-                     [0, 1, 2, 3, 4, 5, 6, 7, 8, 9],
-                     [0, 1, 2, 3, 4, 5, 6, 7, 8, 9],
-                     [0, 1, 2, 3, 4, 5, 6, 7, 8, 9],
-                     [0, 1, 2, 3, 4, 5, 6, 7, 8, 9],
-                     [0, 1, 2, 3, 4, 5, 6, 7, 8, 9],
-                     [0, 1, 2, 3, 4, 5, 6, 7, 8, 9],
-                     [0, 1, 2, 3, 4, 5, 6, 7, 8, 9]
+        self.grid = [[0, 1, 2, 3, 4, 5, 6, 7, 8],
+                     [0, 1, 2, 3, 4, 5, 6, 7, 8],
+                     [0, 1, 2, 3, 4, 5, 6, 7, 8],
+                     [0, 1, 2, 3, 4, 5, 6, 7, 8],
+                     [0, 1, 2, 3, 4, 5, 6, 7, 8],
+                     [0, 1, 2, 3, 4, 5, 6, 7, 8],
+                     [0, 1, 2, 3, 4, 5, 6, 7, 8],
+                     [0, 1, 2, 3, 4, 5, 6, 7, 8],
+                     [0, 1, 2, 3, 4, 5, 6, 7, 8]
                     ]
+        
+        # Populate a 3 dimensional list containing peer candidates[y][x][c]
+        self.candidates = [[[None for _ in range(9)] \
+                                  for _ in range(9)] \
+                                  for _ in range(9)]
         
         self.cand_img = [None for i in range(9)]
         self.cand_img[0] = tk.PhotoImage(file="img/cand-1.gif")
@@ -105,7 +110,9 @@ class GUI:
         # Debug
         if debug:
             self.debug = tk.Menu(self.menubar, tearoff=0)
-            self.debug.add_command(label="draw_cands()", command=self.debug_)
+            self.debug.add_command(label="debug_()", command=self.debug_)
+            self.debug.add_command(label="Show Cands", command=lambda : self.show_cand(None, True))
+            self.debug.add_command(label="Hide Cands", command=lambda : self.hide_cand(None, True))
             self.menubar.add_cascade(label="Debug", menu=self.debug)
             
         self.root.config(menu=self.menubar)
@@ -178,36 +185,56 @@ class GUI:
         x = 5
         y = 4
 
+        xs = 0
+        ys = 0
+        
         xx = x
         yy = y
         
+        # Loop grid y
         for gy in range(1, 10):
             xp = 0
+            xs = 0
             
+            # Loop grid x
             for gx in range(1, 10):
-                # Peer population
+                # Candidate step
                 step = 0
                 
+                # Loop xy in unit and draw candidate image
                 for _ in range(3): 
                     for _ in range(3):
-                        self.grid.create_image(xx + (10 / 2) + xp, \
-                                               yy + (12 / 2), \
-                                               image=self.cand_img[step])
+                        # xx + img offset + x padding(3px separator)
+                        self.candidates[ys][xs][step] = self.grid.create_image( \
+                                                       xx + (10 / 2) + xp, \
+                                                       yy + (12 / 2), \
+                                                       image=self.cand_img[step],
+                                                       tags="candidates")
+                        print(f"ys:{ys} xs:{xs} step:{step}")
                         step += 1
                         xx += 15
                     
+                    # Reset x, increment y in unit
                     xx = 51 * (gx - 1) + x
                     yy += 15
+                    
+                xs += 1 if gx < 10 else 0
                 
+                # Increment x, reset y on grid
                 xx = 51 * gx + x
                 yy = 51 * (gy - 1) + y
             
+                # 3px unit separator
                 if gx == 3 or gx == 6:
                     xp += 2
-                    
+            
+            ys += 1 if gy < 10 else 0
+            
+            # 3px unit separator        
             if gy == 3 or gy == 6:
                 y += 2
-                
+            
+            # Reset x, increment y on grid
             xx = x
             yy = 51 * gy + y
     
@@ -221,11 +248,19 @@ class GUI:
     def right_click(self):
         None
     
-    def show_cand(self, c):
-        self.grid.itemconfig(c, state="normal")
+    def show_cand(self, c=None, all=False):
+        if all:
+            self.grid.itemconfig("candidates", state="normal")
+                                             
+        else:
+            self.grid.itemconfig(c, state="normal")
         
-    def hide_cand(self, c):
-        self.grid.itemconfig(c, state="hidden")
+    def hide_cand(self, c=None, all=False):
+        if all:
+            self.grid.itemconfig("candidates", state="hidden")
+            
+        else:
+            self.grid.itemconfig(c, state="hidden")
     
     def generate(self):
         None
@@ -235,98 +270,7 @@ class GUI:
         
     ### DEBUG ###
     def debug_(self):
-        """ #######    STEP 1    ####### - Single unit, candidate population
-        x = 5
-        y = 4
-        step = 0
-
-        xx = x
-        yy = y
-        
-        for _ in range(3):
-            for _ in range(3):
-                self.grid.create_image(xx + (10 / 2), \
-                                       yy + (12 / 2), \
-                                       image=self.cand_img[step])
-                step += 1
-                xx += 15
-                
-            xx = x
-            yy += 15
-        
-        
-        ###########################
-        """
-        
-        """ #######    STEP 2    ####### - Grid population with misalignment
-        x = 5
-        y = 4
-
-        xx = x
-        yy = y
-        
-        for gy in range(1, 10):
-            for gx in range(1, 10):
-                # Peer population
-                step = 0
-                for _ in range(3):
-                    for _ in range(3):
-                        self.grid.create_image(xx + (10 / 2), \
-                                               yy + (12 / 2), \
-                                               image=self.cand_img[step])
-                        print(f"gy:{gy} gx:{gx} - xx: {xx} yy: {yy} step: {step} drew: x{xx+(10/2)}y{yy+(12/2)}")
-                        step += 1
-                        xx += 15
-                    
-                    xx = 51 * (gx - 1) + x
-                    yy += 15
-                
-                xx = 51 * gx + x
-                yy = 51 * (gy - 1) + y
-            
-            xx = x
-            yy = 51 * gy + y
-        
-        """
-        
-        #""" #######    STEP 3    #######
-        x = 5
-        y = 4
-
-        xx = x
-        yy = y
-        
-        for gy in range(1, 10):
-            xp = 0
-            
-            for gx in range(1, 10):
-                # Peer population
-                step = 0
-                for _ in range(3): 
-                    for _ in range(3):
-                        self.grid.create_image(xx + (10 / 2) + xp, \
-                                               yy + (12 / 2), \
-                                               image=self.cand_img[step])
-                        print(f"gy:{gy} gx:{gx} - xx: {xx} yy: {yy} step: {step} drew: x{xx+(10/2)}y{yy+(12/2)}")
-                        step += 1
-                        xx += 15
-                    
-                    xx = 51 * (gx - 1) + x
-                    yy += 15
-                
-                xx = 51 * gx + x
-                yy = 51 * (gy - 1) + y
-            
-                if gx == 3 or gx == 6:
-                    xp += 2
-                    
-            if gy == 3 or gy == 6:
-                y += 2
-                
-            xx = x
-            yy = 51 * gy + y
-
-        #"""
+        print(self.candidates)
 
     def pointer_coords(self):
         if self.debug.p_coords == True:
