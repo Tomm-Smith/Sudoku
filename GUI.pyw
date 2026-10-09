@@ -15,7 +15,10 @@ Notes:
 """
 
 import tkinter as tk
+import math
+
 debug = True
+
 
 class GUI:
     def __init__(self):
@@ -111,16 +114,44 @@ class GUI:
         if debug:
             self.debug = tk.Menu(self.menubar, tearoff=0)
             self.debug.add_command(label="debug_()", command=self.debug_)
-            self.debug.add_command(label="Show Cands", command=lambda : self.show_cand(None, True))
-            self.debug.add_command(label="Hide Cands", command=lambda : self.hide_cand(None, True))
+            self.debug.add_command(label="Show Cands", \
+                command=lambda : self.show_cand(None, True))
+            self.debug.add_command(label="Hide Cands", \
+                command=lambda : self.hide_cand(None, True))
             self.menubar.add_cascade(label="Debug", menu=self.debug)
             
         self.root.config(menu=self.menubar)
         
-        ### Call GUI drawing methods
+        ### Draw grid and supporting images
         self.__draw_grid__()
         self.__draw_candidates__()
-    
+        
+        # Candidate right-click menu selection
+        self.cand_menu = tk.Menu(self.grid_gui, tearoff=0)
+        self.cand_menu.add_command(label=" ", \
+                                command=lambda : self.right_click_actn(False))
+        self.cand_menu.add_command(label="1", \
+                                command=lambda : self.right_click_actn(1))
+        self.cand_menu.add_command(label="2", \
+                                command=lambda : self.right_click_actn(2))
+        self.cand_menu.add_command(label="3", \
+                                command=lambda : self.right_click_actn(3))
+        self.cand_menu.add_command(label="4", \
+                                command=lambda : self.right_click_actn(4))
+        self.cand_menu.add_command(label="5", \
+                                command=lambda : self.right_click_actn(5))
+        self.cand_menu.add_command(label="6", \
+                                command=lambda : self.right_click_actn(6))
+        self.cand_menu.add_command(label="7", \
+                                command=lambda : self.right_click_actn(7))
+        self.cand_menu.add_command(label="8", \
+                                command=lambda : self.right_click_actn(8))
+        self.cand_menu.add_command(label="9", \
+                                command=lambda : self.right_click_actn(9))
+        
+        ### Events
+        self.__events__()
+        
     def __draw_grid__(self):
         ### Draw grid border
         self.grid_bd = tk.Canvas(self.root, width=self.grid_x + 4, \
@@ -149,10 +180,10 @@ class GUI:
                                  fill="#a0a0a0")
         
         ### Draw grid
-        self.grid = tk.Canvas(self.grid_bd, width=self.grid_x, \
+        self.grid_gui = tk.Canvas(self.grid_bd, width=self.grid_x, \
                               height=self.grid_y, \
                               bd=0, highlightthickness=0)
-        self.grid_bd.create_window(2, 2, anchor="nw", window=self.grid)
+        self.grid_bd.create_window(2, 2, anchor="nw", window=self.grid_gui)
         
         x = 0
         y = 0
@@ -162,20 +193,20 @@ class GUI:
             m += self.block_x
             
             # Peer dividors
-            self.grid.create_line(m, y, m, self.grid_y)
-            self.grid.create_line(x, m, self.grid_x, m)
+            self.grid_gui.create_line(m, y, m, self.grid_y)
+            self.grid_gui.create_line(x, m, self.grid_x, m)
 
             # 3px unit dividors
             if i == 3 or i == 6:
-                self.grid.create_line(m + 1, y, m + 1, self.grid_y)
-                self.grid.create_line(m + 2, y, m + 2 , self.grid_y)
-                self.grid.create_line(x, m + 1, self.grid_x, m + 1)
-                self.grid.create_line(x, m + 2, self.grid_x, m + 2)
+                self.grid_gui.create_line(m + 1, y, m + 1, self.grid_y)
+                self.grid_gui.create_line(m + 2, y, m + 2 , self.grid_y)
+                self.grid_gui.create_line(x, m + 1, self.grid_x, m + 1)
+                self.grid_gui.create_line(x, m + 2, self.grid_x, m + 2)
                 
                 m += 2
             
             m += 1
-    
+
     def __draw_candidates__(self):
         """
         - 10x12 candidate blocks
@@ -205,19 +236,20 @@ class GUI:
                 for _ in range(3): 
                     for _ in range(3):
                         # xx + img offset + x padding(3px separator)
-                        self.candidates[ys][xs][step] = self.grid.create_image( \
+                        self.candidates[ys][xs][step] = self.grid_gui.create_image( \
                                                        xx + (10 / 2) + xp, \
                                                        yy + (12 / 2), \
                                                        image=self.cand_img[step],
                                                        tags="candidates")
-                        print(f"ys:{ys} xs:{xs} step:{step}")
                         step += 1
+                        # 1/2 img width + 5px padding for spacing
                         xx += 15
                     
                     # Reset x, increment y in unit
                     xx = 51 * (gx - 1) + x
                     yy += 15
-                    
+                
+                # self.candidates index increment
                 xs += 1 if gx < 10 else 0
                 
                 # Increment x, reset y on grid
@@ -228,6 +260,7 @@ class GUI:
                 if gx == 3 or gx == 6:
                     xp += 2
             
+            # self.candidate index increment
             ys += 1 if gy < 10 else 0
             
             # 3px unit separator        
@@ -239,29 +272,28 @@ class GUI:
             yy = 51 * gy + y
     
     def __events__(self):
-        if self.debug.coords == True:
-            self.root.bind("<Button-1>", self.pointer_coords)
-               
-    def left_click(self):
-        None
+        self.grid_gui.bind("<Button-3>", self.right_click)   
+
+    def right_click(self, e):
+        self.cand_menu.post(e.x_root, e.y_root)
+
+    def right_click_actn(self, c):
+        self.hide_cand(c)
         
-    def right_click(self):
-        None
-    
     def show_cand(self, c=None, all=False):
         if all:
-            self.grid.itemconfig("candidates", state="normal")
+            self.grid_gui.itemconfig("candidates", state="normal")
                                              
         else:
-            self.grid.itemconfig(c, state="normal")
+            self.grid_gui.itemconfig(c, state="normal")
         
     def hide_cand(self, c=None, all=False):
         if all:
-            self.grid.itemconfig("candidates", state="hidden")
+            self.grid_gui.itemconfig("candidates", state="hidden")
             
         else:
-            self.grid.itemconfig(c, state="hidden")
-    
+            self.grid_gui.itemconfig(c, state="hidden")
+
     def generate(self):
         None
         

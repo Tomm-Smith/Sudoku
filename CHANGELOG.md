@@ -3,6 +3,18 @@
 Sudoku - A simple GUI Sudoku game/tool designed in core Python. The intent being
 to explore the mathematical harmony of Sudoku and matrix processing.
 
+## [0.1.2][DEV] - 
+
+### Added
+- cand_menu - Right-Click drop down menu for peer candidate number selection.
+- cand_menu event handling
+- right_click() - Supporting methods for right click candidate selection.
+- right_click_actn() - ^^^ Ditto.
+
+### Changed
+- self.grid GUI method to self.grid_gui as to avoid conflict in naming 
+  convention with self.grid matrix array.
+
 ## [0.1.1][DEV] - 2026-10-08
 
 ### Added
@@ -83,7 +95,8 @@ to explore the mathematical harmony of Sudoku and matrix processing.
 
 - GUI() class (gui.pyw): Basic GUI structure
 
-[0.1.1][DEV]: 
+[0.1.2][DEV]: 
+[0.1.1][DEV]: 6c1879faacb07cc2e6e833502c9e02ad7f35525b
 [0.1.0][DEV]: 7a0068ba1f0078ff5a8ff3559d67d8ad2e0e0713
 [0.0.5][DEV]: 46a72d2807a0f8d51faff9c3988649fe235e1ed4
 [0.0.4][DEV]: e278f220bacaf02079d6df8aca266290c67f7ae7
