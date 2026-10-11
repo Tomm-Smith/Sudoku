@@ -299,7 +299,14 @@ class GUI:
         
     def solve(self):
         None
+    
+    ### DEV ###
+    def cndt_slct(self):
+        """ A method to create a popup window for selecting candidate numbers.
         
+        """
+        
+    
     ### DEBUG ###
     def debug_(self):
         print(self.candidates)
