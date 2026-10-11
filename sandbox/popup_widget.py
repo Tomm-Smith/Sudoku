@@ -6,6 +6,8 @@ import math
 Notes:
 - Use of PNG for the border backdrop to obtain a transparent border and soften
   the <Leave> event so it isn't so sharp and clunky.
+- Canvas could be replaced with an image that has transparency and border using masking
+  in place of drawing lines. Retrofitting should be relatively easy.
 
 - Reference: https://stackoverflow.com/questions/53021603/how-to-make-a-tkinter-canvas-background-transparent
 
@@ -29,7 +31,7 @@ class GUI:
         self.pu.bind("<Motion>", self.highlight_block)
         self.pu.bind("<Leave>", self.popup_destroy)
         
-        self.cn.create_window(e.x + 25, e.y + 25, window=self.pu)
+        self.cn.create_window(e.x + 23, e.y + 23, window=self.pu)
         self.pu_img = self.pu.create_image(25, 25, image=self.cand_slct_bg)
 
     def left_click(self, e):
