@@ -8,6 +8,8 @@ Notes:
   the <Leave> event so it isn't so sharp and clunky.
 - Canvas could be replaced with an image that has transparency and border using masking
   in place of drawing lines. Retrofitting should be relatively easy.
+- Adjust for overlap outside of the parent canvas' drawing area and accomodate dims
+  as to keep the CustomPopup inside the parent canvas.
 
 - Reference: https://stackoverflow.com/questions/53021603/how-to-make-a-tkinter-canvas-background-transparent
 

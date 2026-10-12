@@ -21,26 +21,37 @@ debug = True
 
 
 class CustomPopup(tk.Canvas):
+    """
+    TODO:
+    - Incorporate window dimensions from the parent. EG. Class argument
+    - pass self.candidates to class for highlighting the populated candidates
+      and disabling selection.
+    - Right click on selection to select multiple, though this should be disablable
+    """
     def __init__(self, root):
         super().__init__(root)
         self.root = root
         self.selection = None
         self.cand_slct_bg = tk.PhotoImage(file="img/cand-select.gif")
 
-        self.root.bind("<Button-3>", lambda e : self.popup(e))
+        #self.root.bind("<Button-3>", lambda e : self.popup(e))
 
-    def popup(self, e=None):
+    def popup(self, e=None, callback=None):
         self.selection = None
-        self.pu = tk.Canvas(self.root, height=50, width=50, bg="white",\
+        self.pu = tk.Canvas(self.root, height=50, width=50, bg="grey",\
                             bd=0, highlightthickness=0)
+                            
         self.pu.bind("<Button-1>", self.left_click)
         self.pu.bind("<Motion>", self.highlight_block)
         self.pu.bind("<Leave>", self.popup_destroy)
-        
+
         self.root.create_window(e.x + 23, e.y + 23, window=self.pu)
         self.pu_img = self.pu.create_image(25, 25, image=self.cand_slct_bg)
 
-    def left_click(self, e):
+        if callback != None:
+            self.callback = callback
+            
+    def left_click(self, e, callback=None):
         nums = [[1,2,3],[4,5,6],[7,8,9]]
         
         x = math.floor(e.x / 16)
@@ -50,10 +61,14 @@ class CustomPopup(tk.Canvas):
 
         self.selection = nums[y][x]
         self.popup_destroy()
+
+        if callback != None:
+            None # TODO self.callback()
+            
         return True
         
     def highlight_block(self, e):
-        print(f"x{e.x}y{e.y}")
+        #print(f"x{e.x}y{e.y}")
 
         self.pu.delete("highlight")
         
@@ -186,8 +201,8 @@ class GUI:
         
         ### Draw grid and supporting images
         self.__draw_grid__()
-        cp = CustomPopup(self.grid_gui)
         self.__draw_candidates__()
+        self.hide_cand(all=True)
         
         # Candidate right-click menu selection
         self.cand_menu = tk.Menu(self.grid_gui, tearoff=0)
@@ -247,6 +262,7 @@ class GUI:
                               height=self.grid_y, \
                               bd=0, highlightthickness=0)
         self.grid_bd.create_window(2, 2, anchor="nw", window=self.grid_gui)
+        self.c_pu = CustomPopup(self.grid_gui)
         
         x = 0
         y = 0
@@ -335,15 +351,19 @@ class GUI:
             yy = 51 * gy + y
     
     def __events__(self):
-        None
-        #self.grid_gui.bind("<Button-3>", self.right_click)   
+        self.grid_gui.bind("<Button-1>", 
+                            lambda : self.c_pu.popup(self.popup_left_click))
+        self.grid_gui.bind("<Button-3>", self.c_pu.popup)
 
     def right_click(self, e):
         self.cand_menu.post(e.x_root, e.y_root)
 
     def right_click_actn(self, c):
         self.hide_cand(c)
-        
+    
+    def popup_left_click(self):
+        None
+    
     def show_cand(self, c=None, all=False):
         if all:
             self.grid_gui.itemconfig("candidates", state="normal")
