@@ -27,25 +27,62 @@ class CustomPopup(tk.Canvas):
     - pass self.candidates to class for highlighting the populated candidates
       and disabling selection.
     - Right click on selection to select multiple, though this should be disablable
+    
+    # BUGS
+
     """
     def __init__(self, root):
         super().__init__(root)
+        
+        self.width = 50
+        self.height = 50
+        
         self.root = root
         self.selection = None
         self.cand_slct_bg = tk.PhotoImage(file="img/cand-select.gif")
+        
+        # Prevent ghost popups
+        self.wid = None
 
         #self.root.bind("<Button-3>", lambda e : self.popup(e))
 
     def popup(self, e=None, callback=None):
+        # Only allow one popup at a time
+        if self.wid != None:
+            self.popup_destroy()
+            
         self.selection = None
-        self.pu = tk.Canvas(self.root, height=50, width=50, bg="grey",\
+        self.pu = tk.Canvas(self.root, \
+                            height=self.height, width=self.width, \
+                            bg="grey",\
                             bd=0, highlightthickness=0)
                             
         self.pu.bind("<Button-1>", self.left_click)
         self.pu.bind("<Motion>", self.highlight_block)
+        # BUG: Decide a better way of doing this. The popup window behaves 
+        #   better when persistant. However, with right/left click bound, what is
+        #   the answer for an intuitive <Esc> without choosing a selection?
+        #   - Click again in the same unit?
         self.pu.bind("<Leave>", self.popup_destroy)
-
-        self.root.create_window(e.x + 23, e.y + 23, window=self.pu)
+        
+        root_w = self.root.winfo_width()
+        root_h = self.root.winfo_height()
+        
+        # +23 to accomodate for the x2, 1px seperators
+        x = e.x + 23
+        y = e.y + 23
+        
+        # Prevent East side fall off canvas
+        if (e.x + self.width) > root_w:
+            # BUG: + 2 to work around the ghosted popup bug, quick fix but 
+            #      wrong design.
+            x = e.x - (self.width / 2) + 4
+        
+        # Prevent South side fall off canvas
+        if (e.y + self.height) > root_h:
+            y = e.y - (self.width / 2) + 4
+        
+        self.wid = self.root.create_window(x, y, window=self.pu)
         self.pu_img = self.pu.create_image(25, 25, image=self.cand_slct_bg)
 
         if callback != None:
@@ -56,7 +93,7 @@ class CustomPopup(tk.Canvas):
         
         x = math.floor(e.x / 16)
         y = math.floor(e.y / 16)
-        
+                
         print(f"x{x}y{y} r{nums[y][x]}")
 
         self.selection = nums[y][x]
@@ -68,8 +105,6 @@ class CustomPopup(tk.Canvas):
         return True
         
     def highlight_block(self, e):
-        #print(f"x{e.x}y{e.y}")
-
         self.pu.delete("highlight")
         
         x = 0
@@ -96,6 +131,7 @@ class CustomPopup(tk.Canvas):
     def popup_destroy(self, e=None):
         self.pu.delete(self.pu_img)
         self.pu.destroy()
+        self.wid = None
 
 class GUI:
     def __init__(self):
@@ -351,8 +387,7 @@ class GUI:
             yy = 51 * gy + y
     
     def __events__(self):
-        self.grid_gui.bind("<Button-1>", 
-                            lambda : self.c_pu.popup(self.popup_left_click))
+        self.grid_gui.bind("<Button-1>", self.c_pu.popup)
         self.grid_gui.bind("<Button-3>", self.c_pu.popup)
 
     def right_click(self, e):
