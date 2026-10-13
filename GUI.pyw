@@ -41,17 +41,27 @@ class CustomPopup(tk.Canvas):
         self.selection = None
         self.cand_slct_bg = tk.PhotoImage(file="img/cand-select.gif")
         
+        self.x = None
+        self.y = None
+        
+        self.callback = None
+        
         # Prevent ghost popups
         self.wid = None
 
-        #self.root.bind("<Button-3>", lambda e : self.popup(e))
-
     def popup(self, e=None, callback=None):
+        """
+        Callback:
+            - Calls with e.x, e.y, and selected number as arguments
+        """
         # Only allow one popup at a time
         if self.wid != None:
             self.popup_destroy()
             
+        self.x = e.x
+        self.y = e.y
         self.selection = None
+        
         self.pu = tk.Canvas(self.root, \
                             height=self.height, width=self.width, \
                             bg="grey",\
@@ -72,13 +82,10 @@ class CustomPopup(tk.Canvas):
         x = e.x + 23
         y = e.y + 23
         
-        # Prevent East side fall off canvas
+        # Prevent East-South side fall off canvas
         if (e.x + self.width) > root_w:
-            # BUG: + 2 to work around the ghosted popup bug, quick fix but 
-            #      wrong design.
             x = e.x - (self.width / 2) + 4
         
-        # Prevent South side fall off canvas
         if (e.y + self.height) > root_h:
             y = e.y - (self.width / 2) + 4
         
@@ -86,9 +93,11 @@ class CustomPopup(tk.Canvas):
         self.pu_img = self.pu.create_image(25, 25, image=self.cand_slct_bg)
 
         if callback != None:
+            # DEBUG
+            print("CustomPopup::popup(): callback != None: line 96")
             self.callback = callback
             
-    def left_click(self, e, callback=None):
+    def left_click(self, e):
         nums = [[1,2,3],[4,5,6],[7,8,9]]
         
         x = math.floor(e.x / 16)
@@ -99,8 +108,10 @@ class CustomPopup(tk.Canvas):
         self.selection = nums[y][x]
         self.popup_destroy()
 
-        if callback != None:
-            None # TODO self.callback()
+        if self.callback != None:
+            # DEBUG
+            print("CustomPopup::left_click(): callback != None: line 111")
+            self.callback(self.x, self.y, nums[y][x])
             
         return True
         
@@ -387,7 +398,8 @@ class GUI:
             yy = 51 * gy + y
     
     def __events__(self):
-        self.grid_gui.bind("<Button-1>", self.c_pu.popup)
+        self.grid_gui.bind("<Button-1>", \
+            lambda e : self.c_pu.popup(e, self.show_cand))
         self.grid_gui.bind("<Button-3>", self.c_pu.popup)
 
     def right_click(self, e):
@@ -399,12 +411,15 @@ class GUI:
     def popup_left_click(self):
         None
     
-    def show_cand(self, c=None, all=False):
+    def show_cand(self, x, y, num, all=False):
         if all:
             self.grid_gui.itemconfig("candidates", state="normal")
                                              
         else:
-            self.grid_gui.itemconfig(c, state="normal")
+            # DEBUG
+            print(f"x{x} y{y} num{num}")
+            
+            #self.grid_gui.itemconfig(c, state="normal")
         
     def hide_cand(self, c=None, all=False):
         if all:
