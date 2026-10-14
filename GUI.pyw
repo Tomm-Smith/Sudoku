@@ -12,6 +12,22 @@ Notes:
 - Solving should actively show the number changes as the algorithm works.
     - Enable/Disable
     - Speed control
+    
+TODO:
+ - When selecting candidates it will be likely to populate numerous with one 
+   event. Candidate popup should stay up until terminated with some convenient
+   method. -Double click? -Click off? -click on grid?
+   - Accompanied by a settings option to change the behavior to single click.
+   
+IDEAS:
+- candidate selection: extra popup options to flag blocks as specific?
+
+BUGS:
+- Sporadically when selecting candidates, the displayed candidate will be a 
+  block off by 1. It seems to always be the right or bottom-right of selected.
+  Corresponds with the cursor and displays the selected candidate on the grid, 
+  under the popup. Due to the padding of the popup() event area. Repeatable if 
+  click event happens on the outer 3px(?) border of the cell.
 """
 
 import tkinter as tk
@@ -27,7 +43,8 @@ class CustomPopup(tk.Canvas):
     - pass self.candidates to class for highlighting the populated candidates
       and disabling selection.
     - Right click on selection to select multiple, though this should be disablable
-    
+    - Extra buttons at bottom of popup to allow for clearing all candidates, 
+      this should be a boolean at popup() call.
     # BUGS
 
     """
@@ -73,7 +90,7 @@ class CustomPopup(tk.Canvas):
         #   better when persistant. However, with right/left click bound, what is
         #   the answer for an intuitive <Esc> without choosing a selection?
         #   - Click again in the same unit?
-        self.pu.bind("<Leave>", self.popup_destroy)
+        #self.pu.bind("<Leave>", self.popup_destroy)
         
         root_w = self.root.winfo_width()
         root_h = self.root.winfo_height()
@@ -103,14 +120,14 @@ class CustomPopup(tk.Canvas):
         x = math.floor(e.x / 16)
         y = math.floor(e.y / 16)
                 
-        print(f"x{x}y{y} r{nums[y][x]}")
+        print(f"CustomPopup::left_click(): x{x}y{y} r{nums[y][x]}")
 
         self.selection = nums[y][x]
         self.popup_destroy()
 
         if self.callback != None:
             # DEBUG
-            print("CustomPopup::left_click(): callback != None: line 111")
+            print("CustomPopup::left_click(): callback != None")
             self.callback(self.x, self.y, nums[y][x])
             
         return True
@@ -150,8 +167,8 @@ class GUI:
         self.root.resizable(width=False, height=False)
         
         # +6 for unit seperation
-        self.grid_x = 456 + 6
-        self.grid_y = 456 + 6
+        self.grid_width = 456 + 6
+        self.grid_height = 456 + 6
         
         self.block_x = 50
         self.block_y = 50
@@ -239,9 +256,9 @@ class GUI:
             self.debug = tk.Menu(self.menubar, tearoff=0)
             self.debug.add_command(label="debug_()", command=self.debug_)
             self.debug.add_command(label="Show Cands", \
-                command=lambda : self.show_cand(None, True))
+                command=lambda : self.show_cand(all=True))
             self.debug.add_command(label="Hide Cands", \
-                command=lambda : self.hide_cand(None, True))
+                command=lambda : self.hide_cand(all=True))
             self.menubar.add_cascade(label="Debug", menu=self.debug)
             
         self.root.config(menu=self.menubar)
@@ -249,7 +266,6 @@ class GUI:
         ### Draw grid and supporting images
         self.__draw_grid__()
         self.__draw_candidates__()
-        self.hide_cand(all=True)
         
         # Candidate right-click menu selection
         self.cand_menu = tk.Menu(self.grid_gui, tearoff=0)
@@ -279,34 +295,34 @@ class GUI:
         
     def __draw_grid__(self):
         ### Draw grid border
-        self.grid_bd = tk.Canvas(self.root, width=self.grid_x + 4, \
-                                 height=self.grid_y + 4, \
+        self.grid_bd = tk.Canvas(self.root, width=self.grid_width + 4, \
+                                 height=self.grid_height + 4, \
                                  bd=0, highlightthickness=0)
         self.grid_bd.pack()
         
         # North and West grey border lines
-        self.grid_bd.create_line(0, 0, self.grid_x + 4, 0, fill="#a0a0a0")
-        self.grid_bd.create_line(0, 1, self.grid_x + 4, 1, fill="#a0a0a0")
-        self.grid_bd.create_line(0, 0, 0, self.grid_y + 4, fill="#a0a0a0")
-        self.grid_bd.create_line(1, 0, 1, self.grid_y + 4, fill="#a0a0a0")
+        self.grid_bd.create_line(0, 0, self.grid_width + 4, 0, fill="#a0a0a0")
+        self.grid_bd.create_line(0, 1, self.grid_width + 4, 1, fill="#a0a0a0")
+        self.grid_bd.create_line(0, 0, 0, self.grid_height + 4, fill="#a0a0a0")
+        self.grid_bd.create_line(1, 0, 1, self.grid_height + 4, fill="#a0a0a0")
         
         # East and South white border lines
-        self.grid_bd.create_line(self.grid_x + 2, 2, \
-                                 self.grid_x + 2, self.grid_y + 3, \
+        self.grid_bd.create_line(self.grid_width + 2, 2, \
+                                 self.grid_width + 2, self.grid_height + 3, \
                                  fill="#a0a0a0")
-        self.grid_bd.create_line(self.grid_x + 3, 2, \
-                                 self.grid_x + 3, self.grid_y + 4, \
+        self.grid_bd.create_line(self.grid_width + 3, 2, \
+                                 self.grid_width + 3, self.grid_height + 4, \
                                  fill="#a0a0a0")
-        self.grid_bd.create_line(2, self.grid_y + 2, \
-                                 self.grid_x + 2, self.grid_y + 2, \
+        self.grid_bd.create_line(2, self.grid_height + 2, \
+                                 self.grid_width + 2, self.grid_height + 2, \
                                  fill="#a0a0a0")
-        self.grid_bd.create_line(2, self.grid_y + 3, \
-                                 self.grid_x + 3, self.grid_y + 3, \
+        self.grid_bd.create_line(2, self.grid_height + 3, \
+                                 self.grid_width + 3, self.grid_height + 3, \
                                  fill="#a0a0a0")
         
         ### Draw grid
-        self.grid_gui = tk.Canvas(self.grid_bd, width=self.grid_x, \
-                              height=self.grid_y, \
+        self.grid_gui = tk.Canvas(self.grid_bd, width=self.grid_width, \
+                              height=self.grid_height, \
                               bd=0, highlightthickness=0)
         self.grid_bd.create_window(2, 2, anchor="nw", window=self.grid_gui)
         self.c_pu = CustomPopup(self.grid_gui)
@@ -319,15 +335,15 @@ class GUI:
             m += self.block_x
             
             # Peer dividors
-            self.grid_gui.create_line(m, y, m, self.grid_y)
-            self.grid_gui.create_line(x, m, self.grid_x, m)
+            self.grid_gui.create_line(m, y, m, self.grid_height)
+            self.grid_gui.create_line(x, m, self.grid_width, m)
 
             # 3px unit dividors
             if i == 3 or i == 6:
-                self.grid_gui.create_line(m + 1, y, m + 1, self.grid_y)
-                self.grid_gui.create_line(m + 2, y, m + 2 , self.grid_y)
-                self.grid_gui.create_line(x, m + 1, self.grid_x, m + 1)
-                self.grid_gui.create_line(x, m + 2, self.grid_x, m + 2)
+                self.grid_gui.create_line(m + 1, y, m + 1, self.grid_height)
+                self.grid_gui.create_line(m + 2, y, m + 2 , self.grid_height)
+                self.grid_gui.create_line(x, m + 1, self.grid_width, m + 1)
+                self.grid_gui.create_line(x, m + 2, self.grid_width, m + 2)
                 
                 m += 2
             
@@ -366,6 +382,7 @@ class GUI:
                                                        xx + (10 / 2) + xp, \
                                                        yy + (12 / 2), \
                                                        image=self.cand_img[step],
+                                                       state="hidden",
                                                        tags="candidates")
                         step += 1
                         # 1/2 img width + 5px padding for spacing
@@ -399,8 +416,9 @@ class GUI:
     
     def __events__(self):
         self.grid_gui.bind("<Button-1>", \
-            lambda e : self.c_pu.popup(e, self.show_cand))
-        self.grid_gui.bind("<Button-3>", self.c_pu.popup)
+            lambda e : self.c_pu.popup(e, self.show_peer))
+        self.grid_gui.bind("<Button-3>", 
+            lambda e : self.c_pu.popup(e, self.toggle_cand))
 
     def right_click(self, e):
         self.cand_menu.post(e.x_root, e.y_root)
@@ -411,37 +429,72 @@ class GUI:
     def popup_left_click(self):
         None
     
-    def show_cand(self, x, y, num, all=False):
+    def toggle_cand(self, x, y, num):
+        xy = self.xy2grid(x, y)
+        state_ = self.grid_gui.itemcget(self.candidates[xy[1]][xy[0]][num-1], \
+                                       "state")
+        
+        if state_ == "normal":
+            state_ = "hidden"
+        elif state_ == "hidden":
+            state_ = "normal"
+        else:
+            state_ = "hidden"
+            
+        self.grid_gui.itemconfig(self.candidates[xy[1]][xy[0]][num-1], 
+                                state=state_)
+        
+    def show_cand(self, x=None, y=None, num=None, all=False):
+        """ BUG: """
         if all:
             self.grid_gui.itemconfig("candidates", state="normal")
                                              
         else:
-            # DEBUG
-            print(f"x{x} y{y} num{num}")
+            if debug:
+                print(f"GUI::show_cand(): x{x} y{y} num{num}") # DEBUG
             
-            #self.grid_gui.itemconfig(c, state="normal")
+            xy = self.xy2grid(x, y)
+            self.grid_gui.itemconfig(self.candidates[xy[1]][xy[0]][num-1], 
+                                     state="normal")
         
-    def hide_cand(self, c=None, all=False):
+    def hide_cand(self, x=None, y=None, num=None, all=False):
         if all:
             self.grid_gui.itemconfig("candidates", state="hidden")
             
         else:
-            self.grid_gui.itemconfig(c, state="hidden")
+            xy = self.xy2grid(x, y)
+            self.grid_gui.itemconfig(self.candidates[xy[1]][xy[0]][num-1], 
+                                     state="hidden")
 
+    def show_peer(self, x, y, num, all=False):
+        None
+        
+    def hide_peer(self, x, y, num, all=False):
+        None
+    
+    # Sudoku methods
     def generate(self):
         None
         
     def solve(self):
         None
     
-    ### DEV ###
-    def cndt_slct(self):
-        """ A method to create a popup window for selecting candidate numbers.
+    # Supporting Methods
+    def xy2grid(self, x, y):
+        """Given xy, return the grid location of xy click coordinates."""
+        xx = math.floor(x / self.block_x)
+        yy = math.floor(y / self.block_y)
         
-        """
+        if debug:
+            print(f"GUI::xy2grid(): x{xx}y{yy}")
         
+        return (xx, yy)
     
-    ### DEBUG ###
+    # DEV
+    def cndt_slct(self):
+        """A method to create a popup window for selecting candidate numbers."""
+    
+    # DEBUG
     def debug_(self):
         print(self.candidates)
 

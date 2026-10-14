@@ -3,6 +3,26 @@
 Sudoku - A simple GUI Sudoku game/tool designed in core Python. The intent being
 to explore the mathematical harmony of Sudoku and matrix processing.
 
+## [0.1.6][DEV] - 2026-10-13
+
+### Added
+- GUI::xy2grid() - A method for converting click event coords to a numeric grid
+  value of xy. Used in translating click event to cell image display.
+- GUI::toggle_cand() - Appropriate fashion of toggling managing candidates in 
+  peer cells.
+- GUI::show_peer() and hide_peer() respectively; controlling methods for peer
+  selection.
+
+### Changed
+- Clarified debug output statements for easy identification of method.
+- Replaced GUI::show/hide_cand() with GUI::toggle_cand() on user level 
+  instances of candidate population.
+- Generalized GUI::show/hide_cand() to more of a debug feature. May be 
+  deprecated.
+- Clarified distrinction of GUI::grid_x and GUI::grid_y to GUI::grid_height and
+  GUI::grid_width.
+- Draw candidate images in state="hidden" by default
+
 ## [0.1.5][DEV] - 2026-10-12
 
 ### Added
@@ -129,6 +149,7 @@ to explore the mathematical harmony of Sudoku and matrix processing.
   and procedure.
 - GUI() class (gui.pyw): Basic GUI structure.
 
+[0.1.6][DEV]: 99654e3f13068107de64efec6f992538b3af7b7f
 [0.1.5][DEV]: 8707a41139bc073bd2f7c1a2604a48655e66c3f0
 [0.1.4][DEV]: 5ca3a7c7c1ac599fb9bf4e9491e6ee60bf85f48f
 [0.1.3][DEV]: 923110ae6b30e6758c063c087d09a504ef8e0eed
