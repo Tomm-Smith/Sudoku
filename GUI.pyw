@@ -18,6 +18,9 @@ TODO:
    event. Candidate popup should stay up until terminated with some convenient
    method. -Double click? -Click off? -click on grid?
    - Accompanied by a settings option to change the behavior to single click.
+ - Settings: Be able to show/hide candidates and preserve the selected candidates
+   through event.
+ - Consolidate toggle_cand() and toggle_peers() or leave seperate?
    
 IDEAS:
 - candidate selection: extra popup options to flag blocks as specific?
@@ -90,6 +93,7 @@ class CustomPopup(tk.Canvas):
         #   better when persistant. However, with right/left click bound, what is
         #   the answer for an intuitive <Esc> without choosing a selection?
         #   - Click again in the same unit?
+        #   - Exit button, <Esc> bind, and maybe a <Double-Button>?
         #self.pu.bind("<Leave>", self.popup_destroy)
         
         root_w = self.root.winfo_width()
@@ -100,6 +104,9 @@ class CustomPopup(tk.Canvas):
         y = e.y + 23
         
         # Prevent East-South side fall off canvas
+        # BUG: This is believed to be causing the selection to draw on the wrong
+        #   unit on click event. If clicked on the edge of a unit, the coords
+        #   end up on the cell under the cursor.
         if (e.x + self.width) > root_w:
             x = e.x - (self.width / 2) + 4
         
@@ -188,6 +195,10 @@ class GUI:
         self.candidates = [[[None for _ in range(9)] \
                                   for _ in range(9)] \
                                   for _ in range(9)]
+                                  
+        self.peers = [[[None for _ in range(9)] \
+                             for _ in range(9)] \
+                             for _ in range(9)]
         
         self.cand_img = [None for i in range(9)]
         self.cand_img[0] = tk.PhotoImage(file="img/cand-1.gif")
@@ -211,12 +222,11 @@ class GUI:
         self.peer_img[7] = tk.PhotoImage(file="img/peer-8.gif")
         self.peer_img[8] = tk.PhotoImage(file="img/peer-9.gif")
         
-        # Image garbage collection
-        img_g = []
         
-        ### GUI Methods
+        # GUI Method
         self.__gui__()
-           
+    
+    # GUI Methods
     def __gui__(self):
         self.menubar = tk.Menu(self.root)
         
@@ -259,6 +269,10 @@ class GUI:
                 command=lambda : self.show_cand(all=True))
             self.debug.add_command(label="Hide Cands", \
                 command=lambda : self.hide_cand(all=True))
+            self.debug.add_command(label="Show Peers", \
+                command=lambda : self.hide_peers(all=True))
+            self.debug.add_command(label="Hide Peers", \
+                command=lambda : self.hide_peers(all=True))
             self.menubar.add_cascade(label="Debug", menu=self.debug)
             
         self.root.config(menu=self.menubar)
@@ -266,6 +280,7 @@ class GUI:
         ### Draw grid and supporting images
         self.__draw_grid__()
         self.__draw_candidates__()
+        self.__draw_peers__()
         
         # Candidate right-click menu selection
         self.cand_menu = tk.Menu(self.grid_gui, tearoff=0)
@@ -414,9 +429,42 @@ class GUI:
             xx = x
             yy = 51 * gy + y
     
+    def __draw_peers__(self):
+        xp = 11
+        # Uneven 4px top, 3 px bottom
+        yp = 4
+
+        xx = xp
+        yy = yp
+        
+        w = 28
+        h = 41
+        
+        for y in range(9):
+            if y == 2 or y == 5:
+                yy += 2
+            
+            for x in range(9):
+                if x == 2 or x == 5:
+                    xx += 2
+                
+                for n in range(9):
+                    self.peers[y][x][n] = self.grid_gui.create_image( \
+                                               xx + (w / 2), \
+                                               yy + (h / 2), \
+                                               image=self.peer_img[n], \
+                                               state="hidden")
+                
+                xx += w + (xp * 2) + 1
+            
+            xx = xp
+            yy += h + 9 + 1
+    
     def __events__(self):
+        # TODO: Clearly document the callback path of these methods
+        #       Arguments are defined in CustomPopup::left_click()
         self.grid_gui.bind("<Button-1>", \
-            lambda e : self.c_pu.popup(e, self.show_peer))
+            lambda e : self.c_pu.popup(e, self.toggle_peer))
         self.grid_gui.bind("<Button-3>", 
             lambda e : self.c_pu.popup(e, self.toggle_cand))
 
@@ -428,58 +476,67 @@ class GUI:
     
     def popup_left_click(self):
         None
-    
-    def toggle_cand(self, x, y, num):
+
+    # GUI Support Methods    
+    def toggle_cand(self, x, y, n):
         xy = self.xy2grid(x, y)
-        state_ = self.grid_gui.itemcget(self.candidates[xy[1]][xy[0]][num-1], \
-                                       "state")
+        state = self.grid_gui.itemcget(self.candidates[xy[1]][xy[0]][n-1], \
+                                        "state")
         
-        if state_ == "normal":
-            state_ = "hidden"
-        elif state_ == "hidden":
-            state_ = "normal"
+        if state == "normal":
+            state = "hidden"
+        elif state == "hidden":
+            state = "normal"
         else:
-            state_ = "hidden"
+            state = "hidden"
             
-        self.grid_gui.itemconfig(self.candidates[xy[1]][xy[0]][num-1], 
-                                state=state_)
+        self.grid_gui.itemconfig(self.candidates[xy[1]][xy[0]][n-1], 
+                                state=state)
         
-    def show_cand(self, x=None, y=None, num=None, all=False):
+    def show_cand(self, x=None, y=None, n=None, all=False):
         """ BUG: """
         if all:
             self.grid_gui.itemconfig("candidates", state="normal")
                                              
         else:
             if debug:
-                print(f"GUI::show_cand(): x{x} y{y} num{num}") # DEBUG
+                print(f"GUI::show_cand(): x{x} y{y} num{n}") # DEBUG
             
             xy = self.xy2grid(x, y)
-            self.grid_gui.itemconfig(self.candidates[xy[1]][xy[0]][num-1], 
+            self.grid_gui.itemconfig(self.candidates[xy[1]][xy[0]][n-1], 
                                      state="normal")
         
-    def hide_cand(self, x=None, y=None, num=None, all=False):
+    def hide_cand(self, x=None, y=None, n=None, all=False):
         if all:
             self.grid_gui.itemconfig("candidates", state="hidden")
             
         else:
             xy = self.xy2grid(x, y)
-            self.grid_gui.itemconfig(self.candidates[xy[1]][xy[0]][num-1], 
+            self.grid_gui.itemconfig(self.candidates[xy[1]][xy[0]][n-1], 
                                      state="hidden")
-
-    def show_peer(self, x, y, num, all=False):
+    
+    def toggle_peer(self, x, y, n):
+        # TODO: Selecting a number when one is already displayed doesn't work.
+        xy = self.xy2grid(x, y)
+        state = self.grid_gui.itemcget(self.peers[xy[1]][xy[0]][n-1], \
+                                "state")
+        
+        if state == "normal":
+            state = "hidden"
+        elif state == "hidden":
+            state = "normal"
+        else:
+            state = "hidden"
+            
+        self.grid_gui.itemconfig(self.peers[xy[1]][xy[0]][n-1], 
+                                state=state)
+        
+    def show_peers(self):
         None
         
-    def hide_peer(self, x, y, num, all=False):
+    def hide_peers():
         None
-    
-    # Sudoku methods
-    def generate(self):
-        None
-        
-    def solve(self):
-        None
-    
-    # Supporting Methods
+   
     def xy2grid(self, x, y):
         """Given xy, return the grid location of xy click coordinates."""
         xx = math.floor(x / self.block_x)
@@ -489,15 +546,20 @@ class GUI:
             print(f"GUI::xy2grid(): x{xx}y{yy}")
         
         return (xx, yy)
-    
-    # DEV
-    def cndt_slct(self):
-        """A method to create a popup window for selecting candidate numbers."""
-    
+        
+    # Sudoku Methods
+    def generate(self):
+        None
+        
+    def solve(self):
+        None
+        
+        
     # DEBUG
     def debug_(self):
-        print(self.candidates)
-
+        #self.grid_gui.create_image(11 + (28 / 2), 3 + (41 / 2), image=self.peer_img[6])
+        print(self.peers)       
+        
     def pointer_coords(self):
         if self.debug.p_coords == True:
             self.root.unbind("<Button-1>")

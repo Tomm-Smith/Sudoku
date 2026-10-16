@@ -3,6 +3,21 @@
 Sudoku - A simple GUI Sudoku game/tool designed in core Python. The intent being
 to explore the mathematical harmony of Sudoku and matrix processing.
 
+## [0.1.7][DEV] - 
+
+### Added
+
+- self.peers - Local definition of list to track peer image ID's.
+- __draw_peers__() - Drawing method to generate all peer images 1-9 for each 
+  unit.
+- toggle_peer() - As described.
+- show_peers() - Useful methods for easily managing displayed peers. 
+- hide_peers() /
+
+### Changed
+
+- Revised callback for Right-Click event to call self.toggle_peer()
+
 ## [0.1.6][DEV] - 2026-10-13
 
 ### Added
@@ -149,6 +164,7 @@ to explore the mathematical harmony of Sudoku and matrix processing.
   and procedure.
 - GUI() class (gui.pyw): Basic GUI structure.
 
+[0.1.7][DEV]: e086d6d2310f967382e7268a957e83309d2eaf03
 [0.1.6][DEV]: 99654e3f13068107de64efec6f992538b3af7b7f
 [0.1.5][DEV]: 8707a41139bc073bd2f7c1a2604a48655e66c3f0
 [0.1.4][DEV]: 5ca3a7c7c1ac599fb9bf4e9491e6ee60bf85f48f
