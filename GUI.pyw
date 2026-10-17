@@ -180,17 +180,9 @@ class GUI:
         self.block_x = 50
         self.block_y = 50
         
-        self.grid = [[0, 1, 2, 3, 4, 5, 6, 7, 8],
-                     [0, 1, 2, 3, 4, 5, 6, 7, 8],
-                     [0, 1, 2, 3, 4, 5, 6, 7, 8],
-                     [0, 1, 2, 3, 4, 5, 6, 7, 8],
-                     [0, 1, 2, 3, 4, 5, 6, 7, 8],
-                     [0, 1, 2, 3, 4, 5, 6, 7, 8],
-                     [0, 1, 2, 3, 4, 5, 6, 7, 8],
-                     [0, 1, 2, 3, 4, 5, 6, 7, 8],
-                     [0, 1, 2, 3, 4, 5, 6, 7, 8]
-                    ]
-        
+        self.grid = [[0 for x in range(9)] \
+                      for y in range(9)]
+                    
         # Populate a 3 dimensional list containing peer candidates[y][x][c]
         self.candidates = [[[None for _ in range(9)] \
                                   for _ in range(9)] \
@@ -265,14 +257,17 @@ class GUI:
         if debug:
             self.debug = tk.Menu(self.menubar, tearoff=0)
             self.debug.add_command(label="debug_()", command=self.debug_)
+            self.debug.add_separator()
+            self.debug.add_command(label="Clear Grid", \
+                command=self.clear_grid)
             self.debug.add_command(label="Show Cands", \
                 command=lambda : self.show_cand(all=True))
             self.debug.add_command(label="Hide Cands", \
                 command=lambda : self.hide_cand(all=True))
             self.debug.add_command(label="Show Peers", \
-                command=lambda : self.hide_peers(all=True))
+                command=lambda : self.show_peers())
             self.debug.add_command(label="Hide Peers", \
-                command=lambda : self.hide_peers(all=True))
+                command=lambda : self.hide_peers())
             self.menubar.add_cascade(label="Debug", menu=self.debug)
             
         self.root.config(menu=self.menubar)
@@ -453,7 +448,8 @@ class GUI:
                                                xx + (w / 2), \
                                                yy + (h / 2), \
                                                image=self.peer_img[n], \
-                                               state="hidden")
+                                               state="hidden", \
+                                               tags="peers")
                 
                 xx += w + (xp * 2) + 1
             
@@ -467,9 +463,6 @@ class GUI:
             lambda e : self.c_pu.popup(e, self.toggle_peer))
         self.grid_gui.bind("<Button-3>", 
             lambda e : self.c_pu.popup(e, self.toggle_cand))
-
-    def right_click(self, e):
-        self.cand_menu.post(e.x_root, e.y_root)
 
     def right_click_actn(self, c):
         self.hide_cand(c)
@@ -516,26 +509,40 @@ class GUI:
                                      state="hidden")
     
     def toggle_peer(self, x, y, n):
-        # TODO: Selecting a number when one is already displayed doesn't work.
         xy = self.xy2grid(x, y)
+        x = xy[0]
+        y = xy[1]
+        
         state = self.grid_gui.itemcget(self.peers[xy[1]][xy[0]][n-1], \
                                 "state")
         
+        self.grid_gui.itemconfig(self.peers[y][x][self.grid[y][x] - 1],
+                                 state="hidden")        
+
         if state == "normal":
+
+            self.grid[y][x] = 0
             state = "hidden"
         elif state == "hidden":
+            self.grid[y][x] = n
             state = "normal"
-        else:
-            state = "hidden"
-            
-        self.grid_gui.itemconfig(self.peers[xy[1]][xy[0]][n-1], 
+
+        self.grid_gui.itemconfig(self.peers[y][x][n-1], 
                                 state=state)
         
-    def show_peers(self):
-        None
+    def show_peers(self, x=None, y=None, n=None, all=False):
+        for y in range(9):
+            for x in range(9):
+                self.grid_gui.itemconfig(self.peers[y][x][x], \
+                                         state="normal")
         
-    def hide_peers():
-        None
+    def hide_peers(self, x=None, y=None, n=None, all=False):
+        self.grid_gui.itemconfig("peers", state="hidden")
+   
+    def clear_grid(self):
+        # TODO: hide_cand() > hide_cands()
+        self.hide_cand(all=True)
+        self.hide_peers(all=True)
    
     def xy2grid(self, x, y):
         """Given xy, return the grid location of xy click coordinates."""
@@ -558,7 +565,9 @@ class GUI:
     # DEBUG
     def debug_(self):
         #self.grid_gui.create_image(11 + (28 / 2), 3 + (41 / 2), image=self.peer_img[6])
-        print(self.peers)       
+        print(f"self.peers: {self.peers}")
+        
+        print(f"self.grid: {self.grid}")
         
     def pointer_coords(self):
         if self.debug.p_coords == True:

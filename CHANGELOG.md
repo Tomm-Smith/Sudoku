@@ -3,7 +3,16 @@
 Sudoku - A simple GUI Sudoku game/tool designed in core Python. The intent being
 to explore the mathematical harmony of Sudoku and matrix processing.
 
-## [0.1.7][DEV] - 
+## [0.1.8][DEV] - 2026-10-17
+
+### Changed
+
+- Finalized GUI::toggle_peers().
+- Developed GUI::show/hide_peers().
+- Revised pseudo structure of self.grid to auto-generated default grid.
+- Organized "debug" drop-down 
+
+## [0.1.7][DEV] - 2026-10-16
 
 ### Added
 
@@ -164,10 +173,11 @@ to explore the mathematical harmony of Sudoku and matrix processing.
   and procedure.
 - GUI() class (gui.pyw): Basic GUI structure.
 
-[0.1.7][DEV]: e086d6d2310f967382e7268a957e83309d2eaf03
-[0.1.6][DEV]: 99654e3f13068107de64efec6f992538b3af7b7f
-[0.1.5][DEV]: 8707a41139bc073bd2f7c1a2604a48655e66c3f0
-[0.1.4][DEV]: 5ca3a7c7c1ac599fb9bf4e9491e6ee60bf85f48f
+[0.1.8][DEV]: 
+[0.1.7][DEV]: d8a063560c4e94bf032799a5a9627c112547ac2d
+[0.1.6][DEV]: 4648740b165a098650c228c5d047f35e4ae0e0fa
+[0.1.5][DEV]: c7661f3f8f597435ed92b1335f9f3c61ff803954
+[0.1.4][DEV]: dec52f05a68b3aa73384ecdb38515c4773d3f2f0
 [0.1.3][DEV]: 923110ae6b30e6758c063c087d09a504ef8e0eed
 [0.1.2][DEV]: b6ecd55e03163fcb0e330cbc869366f096cdfbcc
 [0.1.1][DEV]: 6c1879faacb07cc2e6e833502c9e02ad7f35525b
