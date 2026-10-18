@@ -213,8 +213,7 @@ class GUI:
         self.peer_img[6] = tk.PhotoImage(file="img/peer-7.gif")
         self.peer_img[7] = tk.PhotoImage(file="img/peer-8.gif")
         self.peer_img[8] = tk.PhotoImage(file="img/peer-9.gif")
-        
-        
+
         # GUI Method
         self.__gui__()
     
@@ -222,10 +221,19 @@ class GUI:
     def __gui__(self):
         self.menubar = tk.Menu(self.root)
         
+        # Difficulty
+        self.difficulty = tk.Menu(self.menubar, tearoff=0)
+        self.difficulty.add_command(label="Easy", command=None)
+        self.difficulty.add_command(label="Medium", command=None)
+        self.difficulty.add_command(label="Hard", command=None)
+        
         # File
         self.file = tk.Menu(self.menubar, tearoff=0)
-        self.file.add_command(label="Open", command=None)
-        self.file.add_command(label="Close", command=None)
+        self.file.add_command(label="New", command=None)
+        self.file.add_cascade(label="Difficulty", menu=self.difficulty)
+        self.file.add_command(label="Solve", command=None)
+        self.file.add_separator()
+        self.file.add_command(label="Exit", command=None)
         self.menubar.add_cascade(label="File", menu=self.file)
         
         # Daily
@@ -250,7 +258,10 @@ class GUI:
         
         # About Me
         self.about = tk.Menu(self.menubar, tearoff=0)
-        self.about.add_command(label="About Me", command=None)
+        self.about.add_command(label="Help", command=None)
+        self.about.add_command(label="About Sudoku", command=None)
+        self.about.add_separator()
+        self.about.add_command(label="About Me", command=self.about_me)
         self.menubar.add_cascade(label="About", menu=self.about)
         
         # Debug
@@ -271,34 +282,11 @@ class GUI:
             self.menubar.add_cascade(label="Debug", menu=self.debug)
             
         self.root.config(menu=self.menubar)
-        
+     
         ### Draw grid and supporting images
         self.__draw_grid__()
         self.__draw_candidates__()
         self.__draw_peers__()
-        
-        # Candidate right-click menu selection
-        self.cand_menu = tk.Menu(self.grid_gui, tearoff=0)
-        self.cand_menu.add_command(label=" ", \
-                                command=lambda : self.right_click_actn(False))
-        self.cand_menu.add_command(label="1", \
-                                command=lambda : self.right_click_actn(1))
-        self.cand_menu.add_command(label="2", \
-                                command=lambda : self.right_click_actn(2))
-        self.cand_menu.add_command(label="3", \
-                                command=lambda : self.right_click_actn(3))
-        self.cand_menu.add_command(label="4", \
-                                command=lambda : self.right_click_actn(4))
-        self.cand_menu.add_command(label="5", \
-                                command=lambda : self.right_click_actn(5))
-        self.cand_menu.add_command(label="6", \
-                                command=lambda : self.right_click_actn(6))
-        self.cand_menu.add_command(label="7", \
-                                command=lambda : self.right_click_actn(7))
-        self.cand_menu.add_command(label="8", \
-                                command=lambda : self.right_click_actn(8))
-        self.cand_menu.add_command(label="9", \
-                                command=lambda : self.right_click_actn(9))
         
         ### Events
         self.__events__()
@@ -561,6 +549,15 @@ class GUI:
     def solve(self):
         None
         
+    # About Me
+    def help(self):
+        None
+        
+    def about_sudoku(self):
+        None
+        
+    def about_me(self):
+        None
         
     # DEBUG
     def debug_(self):
@@ -575,7 +572,7 @@ class GUI:
         else:
             self.root.bind("<Button-1>", self.pointer_coords)
 
-  
+
 if __name__ == "__main__":
     gui = GUI()
     gui.root.mainloop()
