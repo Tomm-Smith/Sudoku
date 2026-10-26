@@ -1,3 +1,7 @@
 
-
-- NCurses game and solver interface
+- Finish incorporating CustomPopup number selection for both peers and candidates. That is get CustomPopup.popup() to properly return the required information for displaying the number on the specifically clicked peer(cell).
+- Define more clearly the functionality of File Menu and respective proposed functions.
+- Write class to support About > (About Me, About Sudoku, Help).
+- Create method to generate a proper, solvable Sudoku grid. See: https://www.101computing.net/sudoku-generator-algorithm/
+- Finish developing approach to solving the Sudoku grid. First general effort to include the backtracking method of "brute forcing" the grid solution. 
+See: https://www.geeksforgeeks.org/dsa/sudoku-backtracking-7/

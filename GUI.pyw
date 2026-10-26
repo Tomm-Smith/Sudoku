@@ -24,6 +24,10 @@ TODO:
    
 IDEAS:
 - candidate selection: extra popup options to flag blocks as specific?
+- Save state?
+- Persistant?
+- Bulk enter? Open an input and take the numbers sequentially left-right, 
+  top-bottom.
 
 BUGS:
 - Sporadically when selecting candidates, the displayed candidate will be a 
@@ -99,12 +103,12 @@ class CustomPopup(tk.Canvas):
         root_w = self.root.winfo_width()
         root_h = self.root.winfo_height()
         
-        # +23 to accomodate for the x2, 1px seperators
+        # +23 why?
         x = e.x + 23
         y = e.y + 23
         
         # Prevent East-South side fall off canvas
-        # BUG: This is believed to be causing the selection to draw on the wrong
+        # BUG: This is believed to be causing the selection to draw the wrong
         #   unit on click event. If clicked on the edge of a unit, the coords
         #   end up on the cell under the cursor.
         if (e.x + self.width) > root_w:
@@ -508,9 +512,9 @@ class GUI:
                                  state="hidden")        
 
         if state == "normal":
-
             self.grid[y][x] = 0
             state = "hidden"
+            
         elif state == "hidden":
             self.grid[y][x] = n
             state = "normal"
