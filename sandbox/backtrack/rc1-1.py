@@ -8,28 +8,38 @@ grid = [[0,0,0,2,6,0,7,0,1], [6,8,0,0,7,0,0,9,0], [1,9,0,0,0,4,5,0,0],
         [0,0,9,3,0,0,0,7,4], [0,4,0,0,5,0,0,3,6], [7,0,3,0,1,8,0,0,0]
        ]
 
-answer = [[4,3,5,2,6,9,7,8,1], [6,8,2,5,7,1,4,9,3], [1,9,7,8,3,4,5,6,2],
-          [8,2,6,1,9,5,3,4,7], [3,7,4,6,8,2,9,1,5], [9,5,1,7,4,3,6,2,8],
-          [5,1,9,3,2,6,8,7,4], [2,4,8,9,5,7,1,3,6], [7,6,3,4,1,8,2,5,9]
+answer = [[4,3,5,2,6,9,7,8,1], 
+          [6,8,2,5,7,1,4,9,3], 
+          [1,9,7,8,3,4,5,6,2],
+          
+          [8,2,6,1,9,5,3,4,7], 
+          [3,7,4,6,8,2,9,1,5], 
+          [9,5,1,7,4,3,6,2,8],
+          
+          [5,1,9,3,2,6,8,7,4], 
+          [2,4,8,9,5,7,1,3,6], 
+          [7,6,3,4,1,8,2,5,9]
          ]
 
 # Bad units for testing
-garbage = [[1,2,3,4,5,6,7,8,9], 
+garbage = [[4,3,5,2,6,9,7,8,1], 
            [6,8,2,5,7,1,4,9,3], 
            [1,9,7,8,3,4,5,6,2],
+           
            [8,2,6,1,9,5,3,4,7], 
-           [3,8,4,6,8,2,3,1,5], 
+           [3,7,4,6,8,2,9,1,5], 
            [9,5,1,7,4,3,6,2,8],
+           
            [5,1,9,3,2,6,8,7,4], 
            [2,4,8,9,5,7,1,3,6], 
-           [7,6,3,4,1,8,2,5,9]
+           [7,6,3,4,1,8,2,4,9]
          ]
 
 perms = [list(itertools.permutations([i for i in range(1, 10) \
                                       if i not in grid[0]])) \
             for y in grid]
 path = []
-ptr = answer
+ptr = grid
 
 def show_grid(matrix_, answer_):
     """ Pretty display"""
@@ -72,17 +82,18 @@ def show_grid(matrix_, answer_):
 def valid_row(grid_, row, y):
     for x in range(9):
         # Rows
-        #if row.count(row[x]) > 1:
-        #    print("Row: False")
-        #    return False
+        if row.count(row[x]) > 1:
+           print("Row: False")
+           return False
             
         # Col
-        #for y_ in range(9):
-        #    if row[x] == grid[y_][x] and y_ != y:
-        #        print(f"Col: False y{y_} x{x}") 
-        #        return False
+        for y_ in range(9):
+           if row[x] == grid[y_][x] and y_ != y:
+               print(f"Col: False y{y_} x{x}") 
+               return False
 
-        # Unit
+        """ Unit - Offset peer position in unit, adjust to unit 0,0 and iterate
+            the unit yx 0-3 comparing duplicates."""
         xo = 0
         yo = 0
         
@@ -95,33 +106,22 @@ def valid_row(grid_, row, y):
             yo += 1
         elif y in [2, 5, 8]:
             yo += 2
-        
-        
-        for uy in range(3):
-            for ux in range(3):
-                # BUG needing squooshed
-                try:
-                    print(f"x{x}y{y} xo:{xo} x-xo:{x-xo} yo: {yo} y-yo:{y-yo} grid[{y}][{x}]:{grid_[y][x]}", end=' ')
-                    print(f"| if grid_[{y-yo}][{x-xo}] == grid_[{y}][{x}] and (x-xo: {x-xo}) != x{x} and (y-yo: {y-yo} != y{y}")
-                    if grid_[y-yo][x-xo] == grid_[y][x] and (x - xo) != x and \
-                            (y - yo) != y:
-                        return False
-                except IndexError:
-                    if debug: print("valid_row: Unit loop, index overstep.")
             
-            
-        # for y_ in range(3):
-            # for x_ in range(3):
-                # if grid[y_][x_] == grid[y-yo][x-xo] \
-                        # and (y+yo) != y and (x+xo) != x:
-                    # print("Unit: False")
-                    # return False
+        for uy in range(y-yo, (y-yo)+3):
+            for ux in range(x-xo, (x-xo)+3):
+                #print(f"y{y}x{x} uy{uy}ux{ux} yo{yo}xo{xo} ")
+                if y == uy and x == ux:
+                    continue
+                
+                if grid_[y][x]  == grid_[uy][ux]:
+                    #print("return False")
+                    return False
 
     return True
     
 show_grid(ptr, answer)
 
-r = 4
+r = 6
 
 p = list(perms[0][0])
 row = [p.pop(0) if ptr[r][n] == 0 else ptr[r][n] for n in range(9)]
