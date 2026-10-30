@@ -53,7 +53,12 @@ def show_grid(matrix_, answer_):
         
         for x in range(len(matrix_)):
             # matrix_
-            print(f"{matrix_[y][x]} ", end="")
+            #print(f"{matrix_[y][x]} ", end="")
+            if matrix_[y][x] == 0:
+                print(". ", end="")
+            else:
+                print(f"{matrix_[y][x]} ", end="")
+                
             if x == 2 or x == 5:
                 print("| ", end="")
             if x == 8:
@@ -77,7 +82,6 @@ def show_grid(matrix_, answer_):
     print("          +-------+-------+-------+")
 
     return True
-
 
 def valid_row(grid_, row, y):
     for x in range(9):
@@ -118,7 +122,22 @@ def valid_row(grid_, row, y):
                     return False
 
     return True
-    
+
+def solve(grid_, perms_, row):
+    for perm in perms_[row]:
+        if not valid_row(grid_, row, perm):
+            continue
+
+        else:
+            path.append(perms_[row][p_].index())
+
+            if solve(grid_, row+1):
+                return True
+            else:
+                path.pop(-1) #end
+                continue
+
+
 show_grid(ptr, answer)
 
 r = 6

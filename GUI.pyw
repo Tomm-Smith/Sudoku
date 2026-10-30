@@ -28,6 +28,14 @@ IDEAS:
 - Persistant?
 - Bulk enter? Open an input and take the numbers sequentially left-right, 
   top-bottom.
+- Settings > Proven Candidates: Shows all candidates that are proven by visible
+  grid.
+- Settings > 3D Medusa: highlight all 3D Medusa pairs in colors/ways.
+  - Faint line in backdrop connecting the two.
+- Easter Egg: About Me click signature causes a pattern to loop on grid
+  - Matrix Pattern
+  - Random numbers
+  - Fibonacci
 
 BUGS:
 - Sporadically when selecting candidates, the displayed candidate will be a 
@@ -41,7 +49,9 @@ import tkinter as tk
 import math
 
 debug = True
-
+if debug:
+    import random
+    import time
 
 class CustomPopup(tk.Canvas):
     """
@@ -186,7 +196,8 @@ class GUI:
         
         self.grid = [[0 for x in range(9)] \
                       for y in range(9)]
-                    
+        self.update_loop = False
+        
         # Populate a 3 dimensional list containing peer candidates[y][x][c]
         self.candidates = [[[None for _ in range(9)] \
                                   for _ in range(9)] \
@@ -237,6 +248,9 @@ class GUI:
         self.file.add_cascade(label="Difficulty", menu=self.difficulty)
         self.file.add_command(label="Solve", command=None)
         self.file.add_separator()
+        self.file.add_command(label="Forge", command=None)
+        self.file.add_command(label="Input String", command=None)
+        self.file.add_separator()
         self.file.add_command(label="Exit", command=None)
         self.menubar.add_cascade(label="File", menu=self.file)
         
@@ -272,6 +286,8 @@ class GUI:
         if debug:
             self.debug = tk.Menu(self.menubar, tearoff=0)
             self.debug.add_command(label="debug_()", command=self.debug_)
+            self.debug.add_command(label="update_grid()", \
+                command=lambda : self.update_grid(True))
             self.debug.add_separator()
             self.debug.add_command(label="Clear Grid", \
                 command=self.clear_grid)
@@ -417,6 +433,7 @@ class GUI:
             yy = 51 * gy + y
     
     def __draw_peers__(self):
+        # TODO: Move the peers up 1-2px on last row of unit
         xp = 11
         # Uneven 4px top, 3 px bottom
         yp = 4
@@ -462,7 +479,7 @@ class GUI:
     def popup_left_click(self):
         None
 
-    # GUI Support Methods    
+    # GUI Support Methods
     def toggle_cand(self, x, y, n):
         xy = self.xy2grid(x, y)
         state = self.grid_gui.itemcget(self.candidates[xy[1]][xy[0]][n-1], \
@@ -533,6 +550,7 @@ class GUI:
    
     def clear_grid(self):
         # TODO: hide_cand() > hide_cands()
+        self.update_loop = False
         self.hide_cand(all=True)
         self.hide_peers(all=True)
    
@@ -544,6 +562,23 @@ class GUI:
         if debug:
             print(f"GUI::xy2grid(): x{xx}y{yy}")
         
+        return (xx, yy)
+    
+    def grid2xy(self, x, y):
+        """ Given xy grid coordinate return the TKinter geometry coordinate."""
+        xx = x * 51 
+        yy = y * 51
+        
+        if x > 2 and x < 6:
+            xx += 2
+        elif x > 5:
+            xx += 4
+            
+        if y > 2 and y < 6:
+            yy += 2
+        elif y > 5:
+            yy += 4
+            
         return (xx, yy)
         
     # Sudoku Methods
@@ -569,7 +604,57 @@ class GUI:
         print(f"self.peers: {self.peers}")
         
         print(f"self.grid: {self.grid}")
+ 
+    def update_grid(self, run=True):
+        """
+        #BUG: When update() is running and the window is moved, it SOMETIMES
+            moves back to the original position.
+        """
+        self.hide_cand(all=True)
+        self.hide_peers()
         
+        if not run:
+            return False
+        
+        for y in range(9):
+            for x in range(9):
+                #print(f"peers[{y}][{x}][{random.randint(0, 8)}]")
+                self.grid_gui.itemconfig(self.peers[y][x][random.randint(0, 8)], \
+                                         state="normal")
+        
+        self.root.update()
+        self.root.after(75, self.update_grid)
+        #time.sleep(1)
+    
+    def matrix(self):
+        self.matrix = 1
+        matrix = [[[0, 0], 0, 0, 0, 0] for i in range(9)]
+        neos = 0
+        neos_max = 7
+        
+        while self.matrix:
+            if neos <= neos_max:
+                for i in range(len(matrix)):
+                    x = random.randint(0, 8)
+                    n = random.randint(1, 9)
+                    
+                    if matrix_slice[i][1] == 0:
+                        matrix[i] = [list(self.grid2xy(x, 1)), \
+                                           n, 0, 0, 0]
+                        neos += 1
+                    
+                    try:
+                        ix = matrix_slice[i].index(0)
+                    except ValueError:
+                        continue
+                    else:
+                        matrix_slice[i][ix] = n
+    
+    def operator(self):
+        self.matrix = 0
+        self.hide_cand(all=True)
+        self.hide_peers(all=True)
+    
     def pointer_coords(self):
         if self.debug.p_coords == True:
             self.root.unbind("<Button-1>")
