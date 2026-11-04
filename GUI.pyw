@@ -97,7 +97,8 @@ class CustomPopup(tk.Canvas):
         self.selection = None
         
         self.pu = tk.Canvas(self.root, \
-                            height=self.height, width=self.width, \
+                            height=self.height, \
+                            width=self.width, \
                             bg="grey",\
                             bd=0, highlightthickness=0)
                             
@@ -296,9 +297,14 @@ class GUI:
             self.debug.add_command(label="Hide Cands", \
                 command=lambda : self.hide_cand(all=True))
             self.debug.add_command(label="Show Peers", \
-                command=lambda : self.show_peers())
+                command=lambda : self.show_peers(all=True))
             self.debug.add_command(label="Hide Peers", \
-                command=lambda : self.hide_peers())
+                command=lambda : self.hide_peers(all=True))
+            self.debug.add_separator()
+            self.debug.add_command(label="neo()", \
+                command=self.neo)
+            self.debug.add_command(label="operator()", \
+                command=self.operator)
             self.menubar.add_cascade(label="Debug", menu=self.debug)
             
         self.root.config(menu=self.menubar)
@@ -540,13 +546,24 @@ class GUI:
                                 state=state)
         
     def show_peers(self, x=None, y=None, n=None, all=False):
-        for y in range(9):
-            for x in range(9):
-                self.grid_gui.itemconfig(self.peers[y][x][x], \
-                                         state="normal")
+        if all:
+            peer = "peers"
+        else:
+            peer = self.peers[y][x][n-1]
+            
+        self.grid_gui.itemconfig(peer, state="normal")
+        
+        return True
         
     def hide_peers(self, x=None, y=None, n=None, all=False):
-        self.grid_gui.itemconfig("peers", state="hidden")
+        if all:
+            peer = "peers"
+        else:
+            peer = self.peers[y][x][n-1]
+            
+        self.grid_gui.itemconfig(peer, state="hidden")
+        
+        return True
    
     def clear_grid(self):
         # TODO: hide_cand() > hide_cands()
@@ -609,12 +626,14 @@ class GUI:
         """
         #BUG: When update() is running and the window is moved, it SOMETIMES
             moves back to the original position.
+        TODO: Make this method exitable by user input.
         """
+        self.root.bind("<Escape>", lambda e : self.update_grid(run=False))
         self.hide_cand(all=True)
-        self.hide_peers()
+        self.hide_peers(all=True)
         
         if not run:
-            return False
+            self.root.after_cancel(self.ugid)
         
         for y in range(9):
             for x in range(9):
@@ -623,43 +642,115 @@ class GUI:
                                          state="normal")
         
         self.root.update()
-        self.root.after(75, self.update_grid)
-        #time.sleep(1)
-    
-    def matrix(self):
-        self.matrix = 1
-        matrix = [[[0, 0], 0, 0, 0, 0] for i in range(9)]
-        neos = 0
-        neos_max = 7
+        self.ugid = self.root.after(75, self.update_grid)
         
-        while self.matrix:
-            if neos <= neos_max:
-                for i in range(len(matrix)):
-                    x = random.randint(0, 8)
-                    n = random.randint(1, 9)
+    def trinity(self, e):
+        if e.delta > 0:
+            self.matrix_time -= 10
+        else:
+            self.matrix_time += 10
+            
+    def neo(self):
+        self.in_matrix = True
+        self.matrix_id = None
+        self.neos = 0
+        self.neos_max = 9
+        self.matrix = [[[0, random.randint(-8, 0)], 0] \
+                         for i in range(self.neos_max)]
+        self.agents = []
+        self.matrix_time = 75
+        self.root.bind("<MouseWheel>", self.trinity)
+        
+        self.enter_matrix()
+        
+    def enter_matrix(self):
+        """
+        IDEAS: - Easteregg from about me enter_matrix(), about me stays up. If 
+                 one cursors out of the about me, operator(); unless, 
+        """
+        self.hide_peers(all=True)
+        
+        for i in range(len(self.matrix)):
+            if self.neos <= self.neos_max:
+                    if self.matrix[i][1] == 0:
+                        x = random.randint(0, 8)
+                        while x in self.agents:
+                            x = random.randint(0, 8)
+                        self.agents.append(x)
+                            
+                            
+                        y = random.randint(-8, 0)
+                        n = random.randint(1, 9)
+                        
+                        self.matrix[i] = [[x, y], n]
+                        self.neos += 1
+        
+            invert = False
+            trail = 0
+            
+            if self.matrix[i][0][1] >= 0:
+                # Cascade onto grid 
+                if self.matrix[i][0][1] == 0:
+                    trail = 1
+                elif self.matrix[i][0][1] == 1:
+                    trail = 2
+                elif self.matrix[i][0][1] == 2:
+                    trail = 3
+                elif self.matrix[i][0][1] == 3:
+                    trail = 4
                     
-                    if matrix_slice[i][1] == 0:
-                        matrix[i] = [list(self.grid2xy(x, 1)), \
-                                           n, 0, 0, 0]
-                        neos += 1
-                    
-                    try:
-                        ix = matrix_slice[i].index(0)
-                    except ValueError:
-                        continue
-                    else:
-                        matrix_slice[i][ix] = n
-    
+                # Cascade off grid
+                elif self.matrix[i][0][1] == 8:
+                    invert = True
+                    trail = 4       
+                elif self.matrix[i][0][1] == 9:
+                    invert = True
+                    trail = 3   
+                elif self.matrix[i][0][1] == 10:
+                    invert = True
+                    trail = 2                
+                elif self.matrix[i][0][1] == 11:
+                    invert = True
+                    trail = 1
+
+                # Reset neo
+                elif self.matrix[i][0][1] == 12:
+                    self.agents.remove(self.matrix[i][0][0])
+                    self.matrix[i] = [[0, 0], 0]
+                    self.neos -= 1
+                
+                else:
+                    trail = 4
+
+                if not invert:
+                    for p in range(trail):
+                        self.show_peers(self.matrix[i][0][0], \
+                                        self.matrix[i][0][1] - p, \
+                                        self.matrix[i][1] - p)
+                                        
+                else:
+                    for p in range(8, 8 - trail, -1):
+                        self.show_peers(self.matrix[i][0][0], \
+                                        p, \
+                                        self.matrix[i][1] - p)
+
+            self.matrix[i][0][1] += 1
+
+        if self.in_matrix:
+            #self.root.update()
+            self.matrix_id = self.root.after(self.matrix_time, self.enter_matrix)
+            
+        return True
+
     def operator(self):
-        self.matrix = 0
+        self.in_matrix = False
+        self.root.after_cancel(self.matrix_id)
+        self.root.unbind("<MouseWheel>")
         self.hide_cand(all=True)
         self.hide_peers(all=True)
-    
-    def pointer_coords(self):
-        if self.debug.p_coords == True:
-            self.root.unbind("<Button-1>")
-        else:
-            self.root.bind("<Button-1>", self.pointer_coords)
+        del self.matrix
+
+
 
 
 if __name__ == "__main__":
