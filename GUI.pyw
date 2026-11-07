@@ -604,7 +604,63 @@ class GUI:
         
     def solve(self):
         None
+    
+    def valid_peer(self, grid_, x, y):
+        """Strictly verify that the peer at xy coordinates is valid in row, column, 
+        and unit."""
+        # Check row
+        for x_ in range(len(grid_[y])):
+            if grid_[y][x_] == grid_[y][x] and x_ != x:
+                print(f"valid_peer(): Check row failed")
+                return False
         
+        # Check column
+        for y_ in range(len(grid_)):
+            if grid_[y_][x] == grid_[y][x] and y_ != y:
+                print(f"valid_peer(): Check column failed")
+                return False
+
+        # Check unit
+        xo = 0
+        yo = 0
+        
+        if x in [1, 4, 7]:
+            xo += 1
+        elif x in [2, 5, 8]:
+            xo += 2
+            
+        if y in [1, 4, 7]:
+            yo += 1
+        elif y in [2, 5, 8]:
+            yo += 2
+            
+        for uy in range(y-yo, (y-yo)+3):
+            for ux in range(x-xo, (x-xo)+3):
+                if y == uy and x == ux:
+                    continue
+                
+                if grid_[y][x]  == grid_[uy][ux]:
+                    print("valid_row(): Check unit failed")
+                    return False
+                
+        return True
+    
+    def valid_row(self, grid, row, y):
+        """Check that all peers in the provided row are valid (No duplicates) 
+        against row, column, and unit peers, considering row is different from grid.
+        
+            - grid - Vanilla grid 
+            - row  - list of row values to be checked
+            - y    - the y coordinate of row being checked"""
+        grid_ = grid
+        grid_[y] = row
+        
+        for x in range(len(row)):
+            if not valid_peer(grid_, x, y):
+                return False
+
+        return True
+    
     # About Me
     def help(self):
         None
