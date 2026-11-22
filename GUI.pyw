@@ -21,6 +21,7 @@ TODO:
  - Settings: Be able to show/hide candidates and preserve the selected candidates
    through event.
  - Consolidate toggle_cand() and toggle_peers() or leave seperate?
+ -* Draw peer indexes on the edge of the grid in the format of norvig.com
    
 IDEAS:
 - candidate selection: extra popup options to flag blocks as specific?
@@ -53,7 +54,161 @@ if debug:
     import random
     import time
 
-class CustomPopup(tk.Canvas):
+
+class Sudoku():
+    """ Completely AI generated, simply plugged in.
+    """
+    def __init__(self, grid):
+        self.grid = grid
+    
+    def is_valid(self, board, row, col, num):
+        # Check row and column
+        for i in range(9):
+            if board[row][i] == num or board[i][col] == num:
+                return False
+        
+        # Check 3x3 subgrid
+        start_row, start_col = 3 * (row // 3), 3 * (col // 3)
+        for i in range(3):
+            for j in range(3):
+                if board[start_row + i][start_col + j] == num:
+                    return False
+        return True
+    
+    def generate(self, clues=35):
+        # 1. Create a full valid board
+        #self.grid = [[0] * 9 for _ in range(9)]
+        self.fill_board(self.grid)
+        solution = [row[:] for row in self.grid]
+        
+        # 2. Create a randomized list of all 81 cell coordinates
+        cells = [(r, c) for r in range(9) for c in range(9)]
+        random.shuffle(cells)
+        
+        # 3. Remove numbers while maintaining a unique solution
+        cells_to_remove = 81 - max(17, min(81, clues)) # 17 is the mathematical minimum
+        removed = 0
+        
+        for r, c in cells:
+            if removed >= cells_to_remove:
+                break
+            backup = self.grid[r][c]
+            self.grid[r][c] = 0
+            
+            # Ensure only 1 solution exists
+            board_copy = [row[:] for row in self.grid]
+            if self.count_solutions(board_copy) != 1:
+                self.grid[r][c] = backup
+            else:
+                removed += 1
+                
+        return solution
+    
+    def fill_board(self, board):
+        for row in range(9):
+            for col in range(9):
+                if board[row][col] == 0:
+                    nums = list(range(1, 10))
+                    random.shuffle(nums)
+                    for num in nums:
+                        if self.is_valid(board, row, col, num):
+                            board[row][col] = num
+                            if self.fill_board(board):
+                                return True
+                            board[row][col] = 0
+                    return False
+        return True
+        
+    def count_solutions(self, board, limit=2):
+        for row in range(9):
+            for col in range(9):
+                if board[row][col] == 0:
+                    count = 0
+                    for num in range(1, 10):
+                        if self.is_valid(board, row, col, num):
+                            board[row][col] = num
+                            count += self.count_solutions(board, limit)
+                            board[row][col] = 0
+                            if count >= limit:
+                                return count
+                    return count
+        return 1
+    
+    def solve_sudoku(self, board):
+        for row in range(9):
+            for col in range(9):
+                if board[row][col] == 0:
+                    for num in range(1, 10):
+                        if self.is_valid(board, row, col, num):
+                            board[row][col] = num
+
+                            if self.solve_sudoku(board):
+                                return True
+
+                            # Backtrack if the current path fails
+                            board[row][col] = 0
+
+                    return False
+        return True
+    
+    def valid_peer(self, grid_, x, y):
+        """Strictly verify that the peer at xy coordinates is valid in row, 
+        column, and unit."""
+        # Check row
+        for x_ in range(len(grid_[y])):
+            if grid_[y][x_] == grid_[y][x] and x_ != x:
+                print(f"valid_peer(): Check row failed")
+                return False
+        
+        # Check column
+        for y_ in range(len(grid_)):
+            if grid_[y_][x] == grid_[y][x] and y_ != y:
+                print(f"valid_peer(): Check column failed")
+                return False
+
+        # Check unit
+        xo = 0
+        yo = 0
+        
+        if x in [1, 4, 7]:
+            xo += 1
+        elif x in [2, 5, 8]:
+            xo += 2
+            
+        if y in [1, 4, 7]:
+            yo += 1
+        elif y in [2, 5, 8]:
+            yo += 2
+            
+        for uy in range(y-yo, (y-yo)+3):
+            for ux in range(x-xo, (x-xo)+3):
+                if y == uy and x == ux:
+                    continue
+                
+                if grid_[y][x]  == grid_[uy][ux]:
+                    print("valid_row(): Check unit failed")
+                    return False
+                
+        return True
+    
+    def valid_row(self, grid, row, y):
+        """Check that all peers in the provided row are valid (No duplicates) 
+        against row, column, and unit peers, considering row is different from 
+        grid.
+        
+            - grid - Vanilla grid 
+            - row  - list of row values to be checked
+            - y    - the y coordinate of row being checked"""
+        grid_ = grid
+        grid_[y] = row
+        
+        for x in range(len(row)):
+            if not valid_peer(grid_, x, y):
+                return False
+
+        return True
+    
+class CustomPopup(tk.Canvas): #TODO: Rename to... GridSelect()
     """
     TODO:
     - Incorporate window dimensions from the parent. EG. Class argument
@@ -105,8 +260,9 @@ class CustomPopup(tk.Canvas):
         self.pu.bind("<Button-1>", self.left_click)
         self.pu.bind("<Motion>", self.highlight_block)
         # BUG: Decide a better way of doing this. The popup window behaves 
-        #   better when persistant. However, with right/left click bound, what is
-        #   the answer for an intuitive <Esc> without choosing a selection?
+        #   better when persistant. However, with right/left click bound, 
+        #   what is the answer for an intuitive <Esc> without choosing a 
+        #   selection?
         #   - Click again in the same unit?
         #   - Exit button, <Esc> bind, and maybe a <Double-Button>?
         #self.pu.bind("<Leave>", self.popup_destroy)
@@ -184,6 +340,9 @@ class CustomPopup(tk.Canvas):
         self.wid = None
 
 class GUI:
+    grid = [[0 for x in range(9)]
+               for y in range(9)]
+    
     def __init__(self):
         self.root = tk.Tk()
         self.root.resizable(width=False, height=False)
@@ -195,17 +354,17 @@ class GUI:
         self.block_x = 50
         self.block_y = 50
         
-        self.grid = [[0 for x in range(9)] \
-                      for y in range(9)]
         self.update_loop = False
         
+        self.sudoku = Sudoku(self.grid)
+        
         # Populate a 3 dimensional list containing peer candidates[y][x][c]
-        self.candidates = [[[None for _ in range(9)] \
-                                  for _ in range(9)] \
+        self.candidates = [[[None for _ in range(9)]
+                                  for _ in range(9)]
                                   for _ in range(9)]
                                   
-        self.peers = [[[None for _ in range(9)] \
-                             for _ in range(9)] \
+        self.peers = [[[None for _ in range(9)]
+                             for _ in range(9)]
                              for _ in range(9)]
         
         self.cand_img = [None for i in range(9)]
@@ -249,8 +408,8 @@ class GUI:
         self.file.add_cascade(label="Difficulty", menu=self.difficulty)
         self.file.add_command(label="Solve", command=None)
         self.file.add_separator()
-        self.file.add_command(label="Forge", command=None)
-        self.file.add_command(label="Input String", command=None)
+        self.file.add_command(label="Input String", command=self.input_string)
+        self.file.add_command(label="Output String", command=self.output_string)
         self.file.add_separator()
         self.file.add_command(label="Exit", command=None)
         self.menubar.add_cascade(label="File", menu=self.file)
@@ -262,6 +421,7 @@ class GUI:
         self.daily.add_command(label="Washington Post", command=None)
         self.daily.add_command(label="AARP", command=None)
         self.daily.add_command(label="Sudoku.com", command=None)
+        self.daily.add_command(label="sudokuwiki.org", command=None)
         self.daily.add_command(label="dailysudoku.com", command=None)
         self.daily.add_command(label="daily-sudoku.com", command=None)
         self.menubar.add_cascade(label="Daily", menu=self.daily)
@@ -287,23 +447,24 @@ class GUI:
         if debug:
             self.debug = tk.Menu(self.menubar, tearoff=0)
             self.debug.add_command(label="debug_()", command=self.debug_)
-            self.debug.add_command(label="update_grid()", \
+            self.debug.add_command(label="update_grid()", command=self.update_grid)
+            self.debug.add_command(label="cycle_grid()",
                 command=lambda : self.update_grid(True))
             self.debug.add_separator()
-            self.debug.add_command(label="Clear Grid", \
+            self.debug.add_command(label="Clear Grid",
                 command=self.clear_grid)
-            self.debug.add_command(label="Show Cands", \
+            self.debug.add_command(label="Show Cands",
                 command=lambda : self.show_cand(all=True))
-            self.debug.add_command(label="Hide Cands", \
+            self.debug.add_command(label="Hide Cands",
                 command=lambda : self.hide_cand(all=True))
-            self.debug.add_command(label="Show Peers", \
-                command=lambda : self.show_peers(all=True))
-            self.debug.add_command(label="Hide Peers", \
-                command=lambda : self.hide_peers(all=True))
+            self.debug.add_command(label="Show Peers",
+                command=lambda : self.show_peer(all=True))
+            self.debug.add_command(label="Hide Peers",
+                command=lambda : self.hide_peer(all=True))
             self.debug.add_separator()
-            self.debug.add_command(label="neo()", \
+            self.debug.add_command(label="neo()",
                 command=self.neo)
-            self.debug.add_command(label="operator()", \
+            self.debug.add_command(label="operator()",
                 command=self.operator)
             self.menubar.add_cascade(label="Debug", menu=self.debug)
             
@@ -319,8 +480,8 @@ class GUI:
         
     def __draw_grid__(self):
         ### Draw grid border
-        self.grid_bd = tk.Canvas(self.root, width=self.grid_width + 4, \
-                                 height=self.grid_height + 4, \
+        self.grid_bd = tk.Canvas(self.root, width=self.grid_width + 4,
+                                 height=self.grid_height + 4,
                                  bd=0, highlightthickness=0)
         self.grid_bd.pack()
         
@@ -331,22 +492,22 @@ class GUI:
         self.grid_bd.create_line(1, 0, 1, self.grid_height + 4, fill="#a0a0a0")
         
         # East and South white border lines
-        self.grid_bd.create_line(self.grid_width + 2, 2, \
-                                 self.grid_width + 2, self.grid_height + 3, \
+        self.grid_bd.create_line(self.grid_width + 2, 2,
+                                 self.grid_width + 2, self.grid_height + 3,
                                  fill="#a0a0a0")
-        self.grid_bd.create_line(self.grid_width + 3, 2, \
-                                 self.grid_width + 3, self.grid_height + 4, \
+        self.grid_bd.create_line(self.grid_width + 3, 2,
+                                 self.grid_width + 3, self.grid_height + 4,
                                  fill="#a0a0a0")
-        self.grid_bd.create_line(2, self.grid_height + 2, \
-                                 self.grid_width + 2, self.grid_height + 2, \
+        self.grid_bd.create_line(2, self.grid_height + 2,
+                                 self.grid_width + 2, self.grid_height + 2,
                                  fill="#a0a0a0")
-        self.grid_bd.create_line(2, self.grid_height + 3, \
-                                 self.grid_width + 3, self.grid_height + 3, \
+        self.grid_bd.create_line(2, self.grid_height + 3,
+                                 self.grid_width + 3, self.grid_height + 3,
                                  fill="#a0a0a0")
         
         ### Draw grid
-        self.grid_gui = tk.Canvas(self.grid_bd, width=self.grid_width, \
-                              height=self.grid_height, \
+        self.grid_gui = tk.Canvas(self.grid_bd, width=self.grid_width,
+                              height=self.grid_height,
                               bd=0, highlightthickness=0)
         self.grid_bd.create_window(2, 2, anchor="nw", window=self.grid_gui)
         self.c_pu = CustomPopup(self.grid_gui)
@@ -402,9 +563,9 @@ class GUI:
                 for _ in range(3): 
                     for _ in range(3):
                         # xx + img offset + x padding(3px separator)
-                        self.candidates[ys][xs][step] = self.grid_gui.create_image( \
-                                                       xx + (10 / 2) + xp, \
-                                                       yy + (12 / 2), \
+                        self.candidates[ys][xs][step] = self.grid_gui.create_image(
+                                                       xx + (10 / 2) + xp,
+                                                       yy + (12 / 2),
                                                        image=self.cand_img[step],
                                                        state="hidden",
                                                        tags="candidates")
@@ -472,20 +633,67 @@ class GUI:
             yy += h + 9 + 1
     
     def __events__(self):
-        # TODO: Clearly document the callback path of these methods
+        # TODO: Clearly document the callback path of these methods.
         #       Arguments are defined in CustomPopup::left_click()
-        self.grid_gui.bind("<Button-1>", \
+        self.grid_gui.bind("<Button-1>", 
             lambda e : self.c_pu.popup(e, self.toggle_peer))
         self.grid_gui.bind("<Button-3>", 
             lambda e : self.c_pu.popup(e, self.toggle_cand))
 
-    def right_click_actn(self, c):
-        self.hide_cand(c)
-    
-    def popup_left_click(self):
-        None
-
     # GUI Support Methods
+    def input_string(self):
+        ips = tk.Toplevel(self.root)
+
+        g_str = "450x20"
+        x = self.root.winfo_x()
+        y = self.root.winfo_y()
+        ips.geometry(f"{g_str}+{x + 10}+{y + 60}")
+
+        input = tk.Entry(ips, width=67)
+        input.grid(row=0, column=0)
+        input.focus()
+        
+        ok = tk.Button(ips, text="Ok", width=5, height=1, 
+                       command=lambda : self.draw_string(input.get()))
+        ok.grid(row=0, column=1)
+        
+    def output_string(self):
+        None
+        
+    def draw_string(self, string):
+        """ Take an input string and populate a grid.
+        308967001
+        040352080
+        020000070
+        070000090
+        000873000
+        500010003
+        004705100
+        905400207
+        830621004
+        """
+        
+        
+        step = 0
+        print(f"grid:{self.grid}")
+        for y in range(9):
+            for x in range(9):
+                self.grid[y][x] = int(string[step:step+1])
+                step += 1
+   
+                if self.grid[y][x] != 0:
+                    self.show_peer(x, y, self.grid[y][x])
+                    
+        print(f"grid: {self.grid}")   
+    
+    def update_grid(self, loop=False):
+        """
+        """
+        for y in range(len(self.grid)):
+            for x in range(len(self.grid)):
+                if self.grid[y][x] != 0:
+                    self.show_peer(x, y)
+        
     def toggle_cand(self, x, y, n):
         xy = self.xy2grid(x, y)
         state = self.grid_gui.itemcget(self.candidates[xy[1]][xy[0]][n-1], \
@@ -545,17 +753,23 @@ class GUI:
         self.grid_gui.itemconfig(self.peers[y][x][n-1], 
                                 state=state)
         
-    def show_peers(self, x=None, y=None, n=None, all=False):
+    def show_peer(self, x=None, y=None, n=None, all=False):
         if all:
             peer = "peers"
         else:
-            peer = self.peers[y][x][n-1]
+            if n == None and self.grid[y][x] != 0:
+                peer = self.peers[y][x][self.grid[y][x] - 1]
+            elif n != None:
+                peer = self.peers[y][x][n-1]
+            else:
+                if debug: print("GUI:show_peer(): Possible unhandled exception")
+                return False
             
         self.grid_gui.itemconfig(peer, state="normal")
         
         return True
         
-    def hide_peers(self, x=None, y=None, n=None, all=False):
+    def hide_peer(self, x=None, y=None, n=None, all=False):
         if all:
             peer = "peers"
         else:
@@ -569,7 +783,7 @@ class GUI:
         # TODO: hide_cand() > hide_cands()
         self.update_loop = False
         self.hide_cand(all=True)
-        self.hide_peers(all=True)
+        self.hide_peer(all=True)
    
     def xy2grid(self, x, y):
         """Given xy, return the grid location of xy click coordinates."""
@@ -597,69 +811,6 @@ class GUI:
             yy += 4
             
         return (xx, yy)
-        
-    # Sudoku Methods
-    def generate(self):
-        None
-        
-    def solve(self):
-        None
-    
-    def valid_peer(self, grid_, x, y):
-        """Strictly verify that the peer at xy coordinates is valid in row, column, 
-        and unit."""
-        # Check row
-        for x_ in range(len(grid_[y])):
-            if grid_[y][x_] == grid_[y][x] and x_ != x:
-                print(f"valid_peer(): Check row failed")
-                return False
-        
-        # Check column
-        for y_ in range(len(grid_)):
-            if grid_[y_][x] == grid_[y][x] and y_ != y:
-                print(f"valid_peer(): Check column failed")
-                return False
-
-        # Check unit
-        xo = 0
-        yo = 0
-        
-        if x in [1, 4, 7]:
-            xo += 1
-        elif x in [2, 5, 8]:
-            xo += 2
-            
-        if y in [1, 4, 7]:
-            yo += 1
-        elif y in [2, 5, 8]:
-            yo += 2
-            
-        for uy in range(y-yo, (y-yo)+3):
-            for ux in range(x-xo, (x-xo)+3):
-                if y == uy and x == ux:
-                    continue
-                
-                if grid_[y][x]  == grid_[uy][ux]:
-                    print("valid_row(): Check unit failed")
-                    return False
-                
-        return True
-    
-    def valid_row(self, grid, row, y):
-        """Check that all peers in the provided row are valid (No duplicates) 
-        against row, column, and unit peers, considering row is different from grid.
-        
-            - grid - Vanilla grid 
-            - row  - list of row values to be checked
-            - y    - the y coordinate of row being checked"""
-        grid_ = grid
-        grid_[y] = row
-        
-        for x in range(len(row)):
-            if not valid_peer(grid_, x, y):
-                return False
-
-        return True
     
     # About Me
     def help(self):
@@ -673,32 +824,37 @@ class GUI:
         
     # DEBUG
     def debug_(self):
-        #self.grid_gui.create_image(11 + (28 / 2), 3 + (41 / 2), image=self.peer_img[6])
-        print(f"self.peers: {self.peers}")
+        print(self.root.geometry())
+        print(f"pre-grid: {self.grid}")
+        solution = self.sudoku.generate()
+        print(f"post-grid: {self.grid}")
         
-        print(f"self.grid: {self.grid}")
- 
-    def update_grid(self, run=True):
+    def cycle_grid(self, e=None, run=True):
         """
         #BUG: When update() is running and the window is moved, it SOMETIMES
             moves back to the original position.
         TODO: Make this method exitable by user input.
         """
-        self.root.bind("<Escape>", lambda e : self.update_grid(run=False))
+        self.root.bind("<Escape>", lambda e : self.cycle_grid(run=False))
+        #self.root.bind("<Button-1>", lambda e : self.update_grid(run=False))
+        #self.root.bind("<Button-3>", lambda e : self.update_grid(run=False))
         self.hide_cand(all=True)
-        self.hide_peers(all=True)
+        self.hide_peer(all=True)
         
         if not run:
             self.root.after_cancel(self.ugid)
+            self.root.unbind("<Escape>")
+            #self.__events__()
+            return
         
         for y in range(9):
             for x in range(9):
                 #print(f"peers[{y}][{x}][{random.randint(0, 8)}]")
-                self.grid_gui.itemconfig(self.peers[y][x][random.randint(0, 8)], \
+                self.grid_gui.itemconfig(self.peers[y][x][random.randint(0, 8)],
                                          state="normal")
         
         self.root.update()
-        self.ugid = self.root.after(75, self.update_grid)
+        self.ugid = self.root.after(75, self.cycle_grid)
         
     def trinity(self, e):
         if e.delta > 0:
@@ -711,7 +867,7 @@ class GUI:
         self.matrix_id = None
         self.neos = 0
         self.neos_max = 9
-        self.matrix = [[[0, random.randint(-8, 0)], 0] \
+        self.matrix = [[[0, random.randint(-8, 0)], 0]
                          for i in range(self.neos_max)]
         self.agents = []
         self.matrix_time = 75
@@ -722,9 +878,10 @@ class GUI:
     def enter_matrix(self):
         """
         IDEAS: - Easteregg from about me enter_matrix(), about me stays up. If 
-                 one cursors out of the about me, operator(); unless, 
+                 one cursors out of the about me, operator(); unless, ... 
+                 What to do here?
         """
-        self.hide_peers(all=True)
+        self.hide_peer(all=True)
         
         for i in range(len(self.matrix)):
             if self.neos <= self.neos_max:
@@ -733,7 +890,6 @@ class GUI:
                         while x in self.agents:
                             x = random.randint(0, 8)
                         self.agents.append(x)
-                            
                             
                         y = random.randint(-8, 0)
                         n = random.randint(1, 9)
@@ -754,7 +910,7 @@ class GUI:
                     trail = 3
                 elif self.matrix[i][0][1] == 3:
                     trail = 4
-                    
+                
                 # Cascade off grid
                 elif self.matrix[i][0][1] == 8:
                     invert = True
@@ -780,21 +936,22 @@ class GUI:
 
                 if not invert:
                     for p in range(trail):
-                        self.show_peers(self.matrix[i][0][0], \
-                                        self.matrix[i][0][1] - p, \
+                        self.show_peer(self.matrix[i][0][0],
+                                        self.matrix[i][0][1] - p,
                                         self.matrix[i][1] - p)
                                         
                 else:
                     for p in range(8, 8 - trail, -1):
-                        self.show_peers(self.matrix[i][0][0], \
-                                        p, \
+                        self.show_peer(self.matrix[i][0][0],
+                                        p,
                                         self.matrix[i][1] - p)
 
             self.matrix[i][0][1] += 1
 
         if self.in_matrix:
             #self.root.update()
-            self.matrix_id = self.root.after(self.matrix_time, self.enter_matrix)
+            self.matrix_id = self.root.after(self.matrix_time,
+                                             self.enter_matrix)
             
         return True
 
@@ -803,7 +960,7 @@ class GUI:
         self.root.after_cancel(self.matrix_id)
         self.root.unbind("<MouseWheel>")
         self.hide_cand(all=True)
-        self.hide_peers(all=True)
+        self.hide_peer(all=True)
         del self.matrix
 
 

@@ -1,4 +1,6 @@
-SEE: https://www.norvig.com/sudoku.html
+SEE: 
+(Current) https://www.norvig.com/sudoku.html
+		  https://sandiway.arizona.edu/sudoku/examples.html
 
 Unsolved:               Solved:
 4 . . |. . . |8 . 5     4 1 7 |3 6 9 |8 2 5 

@@ -2,7 +2,6 @@
 import itertools
 debug = True
 
-# Source: https://sandiway.arizona.edu/sudoku/examples.html
 grid = [[4,0,0,0,0,0,8,0,5], # 0
         [0,3,0,0,0,0,0,0,0], # 1
         [0,0,0,7,0,0,0,0,0], # 2
@@ -23,19 +22,6 @@ answer = [[4,1,7,3,6,9,8,2,5], # 0
           [5,7,3,2,9,1,6,8,4], # 7
           [1,6,4,8,7,5,2,9,3]] # 8
 
-# Bad units for testing
-garbage = [[4,3,5,2,6,9,7,8,1], 
-           [6,8,2,5,7,1,4,9,3], 
-           [1,9,7,8,3,4,5,6,2],
-           
-           [8,2,6,1,9,5,3,4,7], 
-           [3,7,4,6,8,2,9,1,5], 
-           [9,5,1,7,4,3,6,2,8],
-           
-           [5,1,9,3,2,6,8,7,4], 
-           [2,4,8,9,5,7,1,3,6], 
-           [7,6,3,4,1,8,2,4,9]
-         ]
 
 # Permutation list of values NOT in grid rows
 perms = [list(itertools.permutations([i for i in range(1, 10) \
@@ -141,15 +127,25 @@ def valid_row(grid, row, y):
 
     return True
     
-def solve(grid_, perms_, row):
-    for perm in perms_[row]:
-        if not valid_row(grid_[:], row, perm):
+def solve(grid, perms, row=False):
+    """
+    - iterate permutations by row
+    - if not valid_row(): continue to next permutation in row
+      else:  
+    - 
+    """
+    if not row:
+        row = 0
+    
+    for perm_n in range(len(perms[row])):
+        perm = perms[row]
+        if not valid_row(grid, ):
             continue
 
         else:
-            path.append(perms_[row][p_].index())
+            path.append(perms[row][p].index())
 
-            if solve(grid_, row+1):
+            if solve(grid, perms, row+1):
                 return True
             else:
                 path.pop(-1) #end
@@ -158,9 +154,5 @@ def solve(grid_, perms_, row):
 
 show_grid(grid, answer)
 
-r = 6
 
-p = list(perms[0][0])
-row = [p.pop(0) if ptr[r][n] == 0 else ptr[r][n] for n in range(9)]
-#row = [0, 0, 0, 2, 6, 0, 7, 0, 1]
-print(f"row: {row}")
+print(f"solve(): {solve(grid, perms)}")
