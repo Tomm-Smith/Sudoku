@@ -227,45 +227,48 @@ class GridSelect(tk.Canvas): #TODO: Rename to... GridSelect()
     # BUGS
 
     """
-    def __init__(self, root):
-        super().__init__(root)
+    def __init__(self, grid):
+        #super().__init__(grid)
+        self.grid = grid
         
         self.width = 50
-        self.height = 50
+        self.height = 65
+               
+        self.y_offset = 15
         
-        self.root = root
         self.selection = None
         self.cand_slct_bg = tk.PhotoImage(file="img/cand-select.gif")
         
-        self.x = None
-        self.y = None
-        
+        self.x = 0
+        self.y = 0
+
         self.callback = None
         
         # Prevent ghost popups
         self.wid = None
 
-    def popup(self, e=None, callback=None):
+    def popup(self, e=None, callback=None, trash_callback=None):
         """
         Callback:
             - Calls with e.x, e.y, and selected number as arguments
         """
+        self.e = e
+        
         # Only allow one popup at a time
         if self.wid != None:
             self.popup_destroy()
             
-        self.x = e.x
-        self.y = e.y
         self.selection = None
         
-        self.pu = tk.Canvas(self.root, \
+        self.pu = tk.Canvas(self.grid, \
                             height=self.height, \
                             width=self.width, \
                             bg="grey",\
                             bd=0, highlightthickness=0)
                             
-        self.pu.bind("<Button-1>", self.left_click)
+        self.pu.bind("<Button-1>", self.click_event)
         self.pu.bind("<Motion>", self.highlight_block)
+        self.pu.bind("<Escape>", self.popup_destroy)
         # BUG: Decide a better way of doing this. The popup window behaves 
         #   better when persistant. However, with right/left click bound, 
         #   what is the answer for an intuitive <Esc> without choosing a 
@@ -274,74 +277,128 @@ class GridSelect(tk.Canvas): #TODO: Rename to... GridSelect()
         #   - Exit button, <Esc> bind, and maybe a <Double-Button>?
         #self.pu.bind("<Leave>", self.popup_destroy)
         
-        root_w = self.root.winfo_width()
-        root_h = self.root.winfo_height()
-        
-        # +23 why? 'Cause it works!
+        # y+15 for accessories, +23 to comfortably offset center
         x = e.x + 23
-        y = e.y + 23
+        y = e.y + 15
         
         # Prevent East-South side fall off canvas
         # BUG: This is believed to be causing the selection to draw the wrong
         #   unit on click event. If clicked on the edge of a unit, the coords
         #   end up on the cell under the cursor.
+        root_w = self.grid.winfo_width()
+        root_h = self.grid.winfo_height()
         if (e.x + self.width) > root_w:
             x = e.x - (self.width / 2) + 4
         
         if (e.y + self.height) > root_h:
-            y = e.y - (self.width / 2) + 4
+            y = e.y - (self.height / 2) + 4
         
-        self.wid = self.root.create_window(x, y, window=self.pu)
-        self.pu_img = self.pu.create_image(25, 25, image=self.cand_slct_bg)
+        self.wid = self.grid.create_window(x, y, window=self.pu)
+        self.pu_img = self.pu.create_image(25, 32,
+                                           image=self.cand_slct_bg)
 
         if callback != None:
             # DEBUG
             if debug: print("GridSelect::popup(): callback != None - 2383OH")
             self.callback = callback
-            
-    def left_click(self, e):
+
+    def click_event(self, e):
         nums = [[1,2,3],[4,5,6],[7,8,9]]
-        
-        x = math.floor(e.x / 16)
-        y = math.floor(e.y / 16)
+        print(e)
+        #x = math.floor(e.x / 31)
+        #y = math.floor(e.y / 31)
                 
-        print(f"GridSelect::left_click(): x{x}y{y} r{nums[y][x]}")
+        #print(f"GridSelect::click_event(): x{x}y{y} r{nums[y][x]}")
+
+
+        if e.y < 15:
+            if e.x < 24:
+                if e.num == 1:
+                    self.grid[self.y][self.x] = 0
+                
+                elif e.num == 3:
+                    #type = "cand"
+                    None
+                    
+            else:
+                self.popup_destroy()
+                return
+            
+        else:
+            if e.x < 16:
+                x = 0
+            elif e.x > 17 and e.x < 33:
+                x = 1
+            elif e.x > 34:
+                x = 2
+            else:
+                return
+                
+            if e.y > 16 and e.y < 31:
+                y = 0
+            elif e.y > 32 and e.y < 48:
+                y = 1
+            elif e.y > 49:
+                y = 2
+            else:
+                return
+
 
         self.selection = nums[y][x]
         self.popup_destroy()
 
         if self.callback != None:
             # DEBUG
-            print("GridSelect::left_click(): callback != None")
-            self.callback(self.x, self.y, nums[y][x])
+            print("GridSelect::click_event(): callback != None")
+            #xy = self.xy2grid(e.x, e.y)
+            #self.grid.grid[xy[1]][xy[0]] = nums[y][x]
+            print(f"CuPop:click_event(): x{x}y{y} e.x{e.x}e.y{e.y}")
+            self.callback(self.e.x, self.e.y, nums[y][x])
             
         return True
         
     def highlight_block(self, e):
+        """Highlight the active cell the cursor is currently over."""
         self.pu.delete("highlight")
         
-        x = 0
-        y = 0
-
-        if e.x <= 16:
-            x = 0
-        elif e.x > 16 and e.x <= 32:
-            x = 17
-        elif e.x > 32:
-            x = 34
-
-        if e.y <= 16:
-            y = 0
-        elif e.y > 16 and e.y <= 32:
-            y = 17
-        elif e.y > 32:
-            y = 34
-
-        for i in range(16):
-            self.pu.create_line(x, y+i, x+16, y+i, fill="red", tags="highlight")
+        print(f"hglght_block(): x{e.x} y{e.y}")
+        
+        if e.y < 15:
+            if e.x < 24:
+                x = (0, 24)
+                y = (0, 14)
+            else:
+                x = (25, 50)
+                y = (0, 14)
+            
+        else:
+            if e.x < 16:
+                x = (0, 16)
+            elif e.x > 17 and e.x < 33:
+                x = (17, 33)
+            elif e.x > 34:
+                x = (33, 50)
+            else:
+                x = (0, 0)
+                y = (0, 0)
+                
+            if e.y > 16 and e.y < 31:
+                y = (15, 31)
+            elif e.y > 32 and e.y < 48:
+                y = (32, 48)
+            elif e.y > 49:
+                y = (49, 65)
+            else:
+                x = (0, 0)
+                y = (0, 0)
+            
+        for i in range(y[1] - y[0]):
+            self.pu.create_line(x[0], y[0]+i, x[1], y[0]+i, 
+                                fill="red", tags="highlight")
         self.pu.tag_raise(self.pu_img)
            
     def popup_destroy(self, e=None):
+        """Destroy popup"""
         self.pu.delete(self.pu_img)
         self.pu.destroy()
         self.wid = None
@@ -355,7 +412,7 @@ class GUI:
         self.grid_width = 456 + 6
         self.grid_height = 456 + 6
         
-        self.root.geometry("466x466+1998+252")
+        self.root.geometry("466x466+1998+350")
         
         self.block_x = 50
         self.block_y = 50
@@ -441,6 +498,8 @@ class GUI:
 
         # Settings
         self.settings = tk.Menu(self.menubar, tearoff=0)
+        
+        self.settings.add_command(label="Sticky Popup", command=None)
 
         #self.lpsp = self.settings.add_command(label="Loop Speed", command=None)
         self.ls = tk.Menu(self.settings, tearoff=0)
@@ -664,7 +723,8 @@ class GUI:
             lambda e : self.btn_1_event(e))
         self.grid_gui.bind("<Button-3>", 
             lambda e : self.btn_3_event(e))
-        self.grid_gui.bind("<KeyPress-n>", self.generate)
+        self.root.bind("<KeyPress-n>", 
+            lambda e : self.generate(e))
 
     def btn_1_event(self, e):
         self.c_pu.popup(e, self.toggle_peer)
@@ -719,7 +779,7 @@ class GUI:
                     
         print(f"grid: {self.grid}")   
     
-    def update_grid(self, draw=False, loop=False):
+    def update_grid(self):
         """
          - draw - 
          - loop - 
@@ -737,6 +797,17 @@ class GUI:
         self.hide_cand(all=True)
         self.hide_peer(all=True) 
         
+    def clear_unit(self, x, y, type):
+        """Clear the unit of described type."""
+        if type == "cand":
+            None
+        elif type == "peer":
+            None
+        else:
+            None
+            
+        self.hide_cand(x, y)
+    
     def toggle_cand(self, x, y, n):
         xy = self.xy2grid(x, y)
         state = self.grid_gui.itemcget(self.candidates[xy[1]][xy[0]][n-1], \
@@ -751,29 +822,7 @@ class GUI:
             
         self.grid_gui.itemconfig(self.candidates[xy[1]][xy[0]][n-1], 
                                 state=state)
-        
-    def show_cand(self, x=None, y=None, n=None, all=False):
-        """ BUG: """
-        if all:
-            self.grid_gui.itemconfig("candidates", state="normal")
-                                             
-        else:
-            if debug:
-                print(f"GUI::show_cand(): x{x} y{y} num{n}") # DEBUG
-            
-            xy = self.xy2grid(x, y)
-            self.grid_gui.itemconfig(self.candidates[xy[1]][xy[0]][n-1], 
-                                     state="normal")
-        
-    def hide_cand(self, x=None, y=None, n=None, all=False):
-        if all:
-            self.grid_gui.itemconfig("candidates", state="hidden")
-            
-        else:
-            xy = self.xy2grid(x, y)
-            self.grid_gui.itemconfig(self.candidates[xy[1]][xy[0]][n-1], 
-                                     state="hidden")
-    
+                                
     def toggle_peer(self, x, y, n):
         xy = self.xy2grid(x, y)
         x = xy[0]
@@ -794,8 +843,35 @@ class GUI:
             state = "normal"
 
         self.grid_gui.itemconfig(self.peers[y][x][n-1], 
-                                state=state)
+                                state=state) 
+                                
+    def show_cand(self, x=None, y=None, n=None, all=False):
+        """ BUG: """
+        if all:
+            self.grid_gui.itemconfig("candidates", state="normal")
+                                             
+        else:
+            if debug:
+                print(f"GUI::show_cand(): x{x} y{y} num{n}") # DEBUG
+            
+            xy = self.xy2grid(x, y)
+            self.grid_gui.itemconfig(self.candidates[xy[1]][xy[0]][n-1], 
+                                     state="normal")
         
+    def hide_cand(self, x=None, y=None, n=None, cell=False, all=False):
+        #TODO: define clearly x, y with explicit arguments, not None
+        if all:
+            self.grid_gui.itemconfig("candidates", state="hidden")
+        
+        elif cell:
+            for i in self.candidates[y][x]:
+                self.grid_gui.itemconfig(i, state="hidden")
+                
+        else:
+            xy = self.xy2grid(x, y)
+            self.grid_gui.itemconfig(self.candidates[xy[1]][xy[0]][n-1], 
+                                     state="hidden")
+     
     def show_peer(self, x=None, y=None, n=None, disabled=False, all=False):
         if all:
             peer = "peers"
@@ -850,12 +926,13 @@ class GUI:
         return (xx, yy)
     
     # Sudoku Methods
-    def generate(self):
+    def generate(self, e=None):
         self.sudoku.clear_grid()
         self.solution = self.sudoku.generate()
         self.update_grid(draw=True)
         
     def solve(self):
+        self.sudoku.solve()
         self.update_grid()
     
     # About Me
@@ -936,11 +1013,6 @@ class GUI:
         """ "Neo, sooner or later you're going to realize just as I 
              did that there's a difference between knowing the path and walking 
              the path. - Morpheus"
-        """
-        """
-        IDEAS: - Easteregg from about me enter_matrix(), about me stays up. If 
-                 one cursors out of the about me, operator(); unless, ... 
-                 What to do here?
         """
         self.hide_peer(all=True)
         
