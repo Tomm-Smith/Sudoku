@@ -47,9 +47,11 @@ BUGS:
 """
 
 import tkinter as tk
+from PIL import Image, ImageTk
 import math
+import random
 
-debug = True
+debug = False
 if debug:
     import random
     import time
@@ -432,7 +434,7 @@ class GUI:
         self.vanilla_grid = [[0] * 9 for _ in range(9)]
         
         self.grid = self.vanilla_grid[:]
-        self.grid_lock = [[0] * 9 for _ in range(9)]
+        self.grid_lock = [[False] * 9 for _ in range(9)]
         self.update_loop = False
         
         self.sudoku = Sudoku(self.grid)
@@ -487,6 +489,7 @@ class GUI:
         self.file.add_command(label="Verify", command=None)
         self.file.add_separator()
         self.file.add_command(label="Solve", command=self.solve)
+        #self.file.add_command(label="Forge", command=self.forge)
         self.file.add_separator()
         self.file.add_command(label="Input String", command=self.input_string)
         self.file.add_command(label="Output String", command=self.output_string)
@@ -508,25 +511,26 @@ class GUI:
             self.menubar.add_cascade(label="Daily", menu=self.daily)
 
         # Settings
-        self.settings = tk.Menu(self.menubar, tearoff=0)
-        
-        self.settings.add_command(label="Sticky Popup", command=None)
+        if debug:
+            self.settings = tk.Menu(self.menubar, tearoff=0)
+            
+            self.settings.add_command(label="Sticky Popup", command=None)
 
-        #self.lpsp = self.settings.add_command(label="Loop Speed", command=None)
-        self.ls = tk.Menu(self.settings, tearoff=0)
-        self.ls.add_command(label="1x", command=None)
-        self.ls.add_command(label="2x", command=None)
-        self.ls.add_command(label="5x", command=None)
-        self.settings.add_cascade(label="Reduce Speed", menu=self.ls)
-        
-        self.settings.add_command(label="Solve Loop", command=None)
-        self.settings.add_command(label="Input String", command=None)
-        self.settings.add_command(label="Theme", command=None)
-        self.menubar.add_cascade(label="Settings", menu=self.settings)
+            #self.lpsp = self.settings.add_command(label="Loop Speed", command=None)
+            self.ls = tk.Menu(self.settings, tearoff=0)
+            self.ls.add_command(label="1x", command=None)
+            self.ls.add_command(label="2x", command=None)
+            self.ls.add_command(label="5x", command=None)
+            self.settings.add_cascade(label="Reduce Speed", menu=self.ls)
+            
+            self.settings.add_command(label="Solve Loop", command=None)
+            self.settings.add_command(label="Input String", command=None)
+            self.settings.add_command(label="Theme", command=None)
+            self.menubar.add_cascade(label="Settings", menu=self.settings)
         
         # About Me
         self.about = tk.Menu(self.menubar, tearoff=0)
-        self.about.add_command(label="About Sudoku", command=None)
+        self.about.add_command(label="About Sudoku", command=self.about_sudoku)
         self.about.add_separator()
         self.about.add_command(label="About Me", command=self.about_me)
         self.menubar.add_cascade(label="About", menu=self.about)
@@ -737,9 +741,17 @@ class GUI:
             lambda e : self.generate(e))
 
     def btn_1_event(self, e):
+        xy = self.xy2grid(e.x, e.y)
+        if self.grid_lock[xy[1]][xy[0]]:
+            return
+        
         self.c_pu.popup(e, self.toggle_peer, self.clear_unit)
         
     def btn_3_event(self, e):
+        xy = self.xy2grid(e.x, e.y)
+        if self.grid_lock[xy[1]][xy[0]]:
+            return
+            
         self.c_pu.popup(e, self.toggle_cand, self.clear_unit)
 
     # GUI Support Methods
@@ -802,12 +814,11 @@ class GUI:
                 if self.grid[y][x] != 0:
                     self.show_peer(x, y)
                     
-    def clear_grid(self):
-        # TODO: hide_cand() > hide_cands()
+    def clear_grid(self):     
         self.update_loop = False
         self.hide_cand(all=True)
-        self.hide_peer(all=True) 
-        
+        self.hide_peer(all=True)
+
     def clear_unit(self, x, y, type=None):
         """Clear the unit of described type."""
         if type == "cand":
@@ -919,7 +930,8 @@ class GUI:
                                      state="hidden")
 
     def xy2grid(self, x, y):
-        """Given xy, return the grid location of xy click coordinates."""
+        """Given xy, return the grid location of xy click coordinates.
+            - Returns (x, y)"""
         xx = math.floor(x / self.block_x)
         yy = math.floor(y / self.block_y)
         
@@ -949,18 +961,134 @@ class GUI:
     def generate(self, e=None):
         self.sudoku.clear_grid()
         self.solution = self.sudoku.generate()
+        
+        for y in range(9):
+            for x in range(9):
+                if self.grid[y][x] != 0:
+                    self.grid_lock[y][x] = True
+        
         self.update_grid()
         
     def solve(self):
         self.sudoku.solve()
         self.update_grid()
+   
+    def forge(self):
+        self.reset_grid()
+        self.clear_grid()
+        
+        return True
+        
+    def reset_grid(self):
+        self.grid = [[0] * 9 for _ in range(9)]
+        self.grid_lock = [[False] * 9 for _ in range(9)]
     
     # About Methods      
     def about_sudoku(self):
-        None
+        blob = """Sudoku is a logic-based number puzzle played on a 9×9 grid divided into nine 3×3 boxes, where you fill in the digits 1 through 9 without repeating any digit in a row, column, or box. Even though it uses numbers, it requires zero math—just pure deduction. [1] (https://en.wikipedia.org/wiki/Sudoku), [2] (https://www.youtube.com/shorts/ScB9AcipGOg), [3] (https://www.britannica.com/topic/sudoku)
+
+How It Works
+
+• The grid: 81 total squares split into nine 3×3 blocks.
+• The rules: Every row, column, and 3×3 box must contain the numbers 1–9 once.
+• The clues: You start with a few pre-filled numbers ("givens") and use elimination to find where the rest go. A standard puzzle has one unique solution. [1] (https://www.youtube.com/watch?v=8zRXDsGydeQ), [2] (https://pi.math.cornell.edu/~mec/Summer2009/Mahmood/Intro.html), [3] (https://en.wikipedia.org/wiki/Sudoku), [4] (https://www.youtube.com/shorts/ScB9AcipGOg)
+
+Quick History
+
+• 18th century: Swiss mathematician Leonhard Euler developed "Latin squares," a mathematical grid concept related to Sudoku.
+• 1979: Howard Garns created the modern puzzle as "Number Place" in Dell Pencil Puzzles and Word Games.
+• 1984: Japanese puzzle company Nikoli published it as Sudoku (meaning "single number" or "digit-single") and helped shape its modern format.
+• 2004–2005: Newspapers like The Times in London sparked a global craze. [1] (https://www.youtube.com/watch?v=QqucajNKrN8&t=14), [2] (https://www.sudokuprofessor.com/everything-you-need-to-know-about-sudoku-a-brief-history-lesson-on-the-origins-of-the-game/), [3] (https://sudoku.com/how-to-play/the-history-of-sudoku/), [4] (https://www.conceptispuzzles.com/index.aspx?uri=puzzle/sudoku/history), [5] (https://en.wikipedia.org/wiki/Sudoku), [6] (https://pi.math.cornell.edu/~mec/Summer2009/Mahmood/Intro.html)
+
+Fun Facts & Variations
+
+• Massive possibilities: There are 6,670,903,752,021,072,936,960 (about 6.67 sextillion) valid 9×9 Sudoku grids.
+• Popular twists: Variants include Jigsaw Sudoku (irregularly shaped regions instead of 3×3 boxes) and Quadruple Sudoku (circle clues showing digits that must appear in four meeting cells). [1] (https://www.youtube.com/shorts/UB-sWNZFc1g), [2] (https://www.youtube.com/shorts/NXReUtjHPkI), [3] (https://www.britannica.com/topic/sudoku)
+Are you looking for beginner solving tips, classic variations, or fun math facts about the grid?
+"""
+
+        self.about_sdku = tk.Toplevel(self.root)
+        self.about_sdku.geometry(f"600x450+{self.grid_gui.winfo_rootx()}+{self.grid_gui.winfo_rooty()}")
+        self.about_sdku.title("About Sudoku")
+        
+        t_box = tk.Text(self.about_sdku, height=28)
+        t_box.insert("0.0", blob)
+        t_box.config(state="disabled")
+        t_box.pack()
         
     def about_me(self):
-        None
+        about_x = 250
+        about_y = 330
+        
+        about = tk.Toplevel(takefocus="true")
+        about.bind("<Destroy>", self.operator)
+        # Hide first spawn point
+        about.withdraw()
+        about.update()
+        about.resizable("false", "false")
+        about.attributes("-toolwindow", True)
+        about.attributes("-topmost", True)
+
+        ### Center the about me on parent window
+        t = self.root.geometry().split("+")
+        parent_x = int(t[0].split("x")[0])
+        parent_y = int(t[0].split("x")[1])
+        
+        x_offset = int(t[1])
+        y_offset = int(t[2])
+        
+        x_geom = x_offset + ((parent_x / 2) - (about_x / 2))
+        y_geom = y_offset + ((parent_y / 2) - (about_y / 2))
+        about.geometry(f"{about_x}x{about_y}+{math.floor(x_geom)}+{math.floor(y_geom)}")
+        
+        # Show About
+        about.deiconify()
+        
+        # Naval Sailors Morse Image
+        image = Image.open("newspaper-sudoku.jpg")
+        # W x H
+        image.thumbnail((200, 200))
+        photo = ImageTk.PhotoImage(image)
+        
+        img = tk.Label(about, image=photo)
+        img.image = photo
+        img.pack()
+        
+        # Line Break
+        lb2 = tk.Label(about)
+        lb2.pack()
+        
+        # Version Information
+        self.ver_lbl = tk.Label(about, text="Sudoku")
+        self.ver_lbl.pack()
+        
+        desc_lbl = tk.Label(about, text="Simple... Sudoku.")
+        desc_lbl.pack()
+        
+        subver_lbl = tk.Label(about, text="0.12.4")
+        subver_lbl.pack()
+        
+        # Line Break
+        lb3 = tk.Label(about)
+        lb3.pack()
+        
+        # Author Information
+        
+        author_lbl = tk.Label(about, text="Tom Smith", justify="left")
+        author_lbl.pack()
+        author_lbl.bind("<Double-1>", self.neo)
+        
+        email_lbl = tk.Label(about, text="Thomas.Briggs.Smith@gmail.com", 
+            justify="left")
+        email_lbl.pack()
+        
+        github_link = tk.Label(about, 
+            text="https://github.com/Tomm-Smith/Sudoku", justify="left", 
+            foreground="blue", cursor="hand2")
+        github_link.pack()
+        github_link.bind("<Button-1>", 
+            lambda x : webbrowser.open("https://github.com/Tomm-Smith/Sudoku"))
+         
         
     # DEBUG
     def debug_(self):
@@ -1013,7 +1141,7 @@ class GUI:
         else:
             self.matrix_time += 10
             
-    def neo(self):
+    def neo(self, e=None):
         self.in_matrix = True
         self.matrix_id = None
         self.neos = 0
@@ -1106,9 +1234,12 @@ class GUI:
             
         return True
 
-    def operator(self):
+    def operator(self, e=None):
         self.in_matrix = False
-        self.root.after_cancel(self.matrix_id)
+        try:
+            self.root.after_cancel(self.matrix_id)
+        except AttributeError:
+            if debug: print("GUI::operator(): unhandled exception")
         self.root.unbind("<MouseWheel>")
         self.hide_cand(all=True)
         self.hide_peer(all=True)
