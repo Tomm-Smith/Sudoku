@@ -469,7 +469,7 @@ class GUI:
         # File
         self.file = tk.Menu(self.menubar, tearoff=0)
         self.file.add_command(label="New", command=self.generate)
-        self.file.add_command(label="Verify", command=None)
+        self.file.add_command(label="Verify", command=self.verify)
         self.file.add_separator()
         self.file.add_command(label="Solve", command=self.solve)
         #self.file.add_command(label="Forge", command=self.forge)
@@ -952,6 +952,19 @@ class GUI:
                     self.grid_lock[y][x] = True
         
         self.update_grid()
+    
+    def verify(self):
+        """Verify the grid is solved or not and notify the UI."""
+        for y in range(9):
+            for x in range(9):
+                r = self.sudoku.valid_peer(self.grid, x, y)
+                
+                if not r:
+                    self.notify("Solved: False")
+                    return False
+                    
+        self.notify("Solved: True")
+        return True
         
     def solve(self):
         r = self.sudoku.solve()

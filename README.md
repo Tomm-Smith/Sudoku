@@ -21,8 +21,8 @@ Sudoku.
 
 - [ ] About Sudoku information needs a cleaner presentation [#7](https://github.com/Tomm-Smith/Sudoku/issues/7)
 - [ ] Fast-forward CHANGELOG [#6](https://github.com/Tomm-Smith/Sudoku/issues/6)
-- [ ] File > Verify: has no functionality [#6](https://github.com/Tomm-Smith/Sudoku/issues/5)
-- [ ] solve() needs a notification UI for pass/fail scenarios [#4](https://github.com/Tomm-Smith/Sudoku/issues/4)
+- [x] File > Verify: has no functionality [#6](https://github.com/Tomm-Smith/Sudoku/issues/5)
+- [x] solve() needs a notification UI for pass/fail scenarios [#4](https://github.com/Tomm-Smith/Sudoku/issues/4)
 - [ ] Daily Sudoku: File menu option to populate a daily sudoku board from various sites [#3](https://github.com/Tomm-Smith/Sudoku/issues/3)
 - [ ] Selecting candidates sometimes draws candidate on peer grids when clicked near the edge line [#2](https://github.com/Tomm-Smith/Sudoku/issues/2)
 - [ ] Sudoku generate() and solve() has issue with grid_lock preventing proper GridSelect() functionality [#1](https://github.com/Tomm-Smith/Sudoku/issues/1)
