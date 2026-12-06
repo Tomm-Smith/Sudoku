@@ -159,13 +159,13 @@ class Sudoku():
         # Check row
         for x_ in range(len(grid_[y])):
             if grid_[y][x_] == grid_[y][x] and x_ != x:
-                print(f"valid_peer(): Check row failed")
+                if debug: print(f"valid_peer(): Check row failed")
                 return False
         
         # Check column
         for y_ in range(len(grid_)):
             if grid_[y_][x] == grid_[y][x] and y_ != y:
-                print(f"valid_peer(): Check column failed")
+                if debug: print(f"valid_peer(): Check column failed")
                 return False
 
         # Check unit
@@ -188,7 +188,7 @@ class Sudoku():
                     continue
                 
                 if grid_[y][x]  == grid_[uy][ux]:
-                    print("valid_row(): Check unit failed")
+                    if debug: print("valid_row(): Check unit failed")
                     return False
                 
         return True
@@ -314,7 +314,6 @@ class GridSelect(): #TODO: Rename to... GridSelect()
 
     def click_event(self, e):
         nums = [[1,2,3],[4,5,6],[7,8,9]]
-        print(e)
         #x = math.floor(e.x / 31)
         #y = math.floor(e.y / 31)
                 
@@ -361,8 +360,9 @@ class GridSelect(): #TODO: Rename to... GridSelect()
 
         if self.callback != None:
             # DEBUG
-            print("GridSelect::click_event(): callback != None")
-            print(f"CuPop:click_event(): x{x}y{y} e.x{e.x}e.y{e.y}")
+            if debug:
+                print("GridSelect::click_event(): callback != None")
+                print(f"CuPop:click_event(): x{x}y{y} e.x{e.x}e.y{e.y}")
             self.callback(self.e.x, self.e.y, nums[y][x])
             
         return True
@@ -371,7 +371,7 @@ class GridSelect(): #TODO: Rename to... GridSelect()
         """Highlight the active cell the cursor is currently over."""
         self.pu.delete("highlight")
         
-        print(f"hglght_block(): x{e.x} y{e.y}")
+        if debug: print(f"hglght_block(): x{e.x} y{e.y}")
         
         if e.y < 15:
             if e.x < 24:
@@ -432,9 +432,10 @@ class GUI:
         
         # Copy vanilla list for reset
         self.vanilla_grid = [[0] * 9 for _ in range(9)]
+        self.vanilla_lock = [[False] * 9 for _ in range(9)]
         
         self.grid = self.vanilla_grid[:]
-        self.grid_lock = [[False] * 9 for _ in range(9)]
+        self.grid_lock = self.vanilla_grid[:]
         self.update_loop = False
         
         self.sudoku = Sudoku(self.grid)
@@ -494,7 +495,7 @@ class GUI:
         self.file.add_command(label="Input String", command=self.input_string)
         self.file.add_command(label="Output String", command=self.output_string)
         self.file.add_separator()
-        self.file.add_command(label="Exit", command=None)
+        self.file.add_command(label="Exit", command=self.root.destroy)
         self.menubar.add_cascade(label="File", menu=self.file)
         
         # Daily
@@ -791,7 +792,7 @@ class GUI:
         """
         self.clear_grid()
         step = 0
-        print(f"grid:{self.grid}")
+        if debug: print(f"grid:{self.grid}")
         for y in range(9):
             for x in range(9):
                 self.grid[y][x] = int(string[step:step+1])
@@ -800,7 +801,7 @@ class GUI:
                 if self.grid[y][x] != 0:
                     self.show_peer(x, y, self.grid[y][x])
                     
-        print(f"grid: {self.grid}")   
+        if debug: print(f"grid: {self.grid}")   
     
     def update_grid(self):
         """
@@ -959,6 +960,7 @@ class GUI:
     
     # Sudoku Methods
     def generate(self, e=None):
+        self.reset_grid()
         self.sudoku.clear_grid()
         self.solution = self.sudoku.generate()
         
@@ -970,7 +972,8 @@ class GUI:
         self.update_grid()
         
     def solve(self):
-        self.sudoku.solve()
+        r = self.sudoku.solve()
+        print(f"solve(): r: {r}")
         self.update_grid()
    
     def forge(self):
@@ -980,31 +983,34 @@ class GUI:
         return True
         
     def reset_grid(self):
-        self.grid = [[0] * 9 for _ in range(9)]
-        self.grid_lock = [[False] * 9 for _ in range(9)]
+        self.grid = self.vanilla_grid[:]
+        self.grid_lock = self.vanilla_lock[:]
+        if debug:
+            print(f"GUI:reset_grid(): self.grid: {self.grid}")
+            print(f"GUI:reset_grid(): self.grid_lock: {self.grid_lock}")
     
     # About Methods      
     def about_sudoku(self):
         blob = """Sudoku is a logic-based number puzzle played on a 9×9 grid divided into nine 3×3 boxes, where you fill in the digits 1 through 9 without repeating any digit in a row, column, or box. Even though it uses numbers, it requires zero math—just pure deduction. [1] (https://en.wikipedia.org/wiki/Sudoku), [2] (https://www.youtube.com/shorts/ScB9AcipGOg), [3] (https://www.britannica.com/topic/sudoku)
 
 How It Works
+Fill a 9×9 grid of 81 squares with the numbers 1 through 9 so every row, every column, and every 3×3 box contains each digit once with no repeats. No math is needed—it is purely a game of logic and elimination. [1] (https://www.youtube.com/watch?v=1Zzw51l74g0), [2] (https://www.youtube.com/watch?v=PUTKT8Hon1o), [3] (https://www.youtube.com/shorts/nOOha83uZIk), [4] (https://www.youtube.com/shorts/ScB9AcipGOg), [5] (https://www.youtube.com/watch?v=sxfDdYvY0Kg&t=63)
 
-• The grid: 81 total squares split into nine 3×3 blocks.
-• The rules: Every row, column, and 3×3 box must contain the numbers 1–9 once.
-• The clues: You start with a few pre-filled numbers ("givens") and use elimination to find where the rest go. A standard puzzle has one unique solution. [1] (https://www.youtube.com/watch?v=8zRXDsGydeQ), [2] (https://pi.math.cornell.edu/~mec/Summer2009/Mahmood/Intro.html), [3] (https://en.wikipedia.org/wiki/Sudoku), [4] (https://www.youtube.com/shorts/ScB9AcipGOg)
+Core Rules
 
-Quick History
+• Rows and columns: Each of the 9 horizontal rows and 9 vertical columns must hold the numbers 1–9 once.
+• 3×3 boxes: The grid is split into nine 3×3 boxes marked by bold lines, and each box must also hold 1–9 once.
+• Starting clues: Puzzles start with some numbers already filled in; more starting numbers usually mean an easier puzzle, and a standard Sudoku has one unique solution.
+• No guessing: Use logic to rule out spots rather than guessing. [1] (https://www.youtube.com/watch?v=8zRXDsGydeQ), [2] (https://sudoku.com/how-to-play/sudoku-rules-for-complete-beginners/), [3] (https://www.nytimes.com/2023/03/02/crosswords/how-to-solve-sudoku.html), [4] (https://www.youtube.com/watch?v=xPk8ZH7iD_Y&t=15), [5] (https://www.youtube.com/watch?v=1Zzw51l74g0), [6] (https://www.youtube.com/shorts/ScB9AcipGOg)
 
-• 18th century: Swiss mathematician Leonhard Euler developed "Latin squares," a mathematical grid concept related to Sudoku.
-• 1979: Howard Garns created the modern puzzle as "Number Place" in Dell Pencil Puzzles and Word Games.
-• 1984: Japanese puzzle company Nikoli published it as Sudoku (meaning "single number" or "digit-single") and helped shape its modern format.
-• 2004–2005: Newspapers like The Times in London sparked a global craze. [1] (https://www.youtube.com/watch?v=QqucajNKrN8&t=14), [2] (https://www.sudokuprofessor.com/everything-you-need-to-know-about-sudoku-a-brief-history-lesson-on-the-origins-of-the-game/), [3] (https://sudoku.com/how-to-play/the-history-of-sudoku/), [4] (https://www.conceptispuzzles.com/index.aspx?uri=puzzle/sudoku/history), [5] (https://en.wikipedia.org/wiki/Sudoku), [6] (https://pi.math.cornell.edu/~mec/Summer2009/Mahmood/Intro.html)
+Beginner Steps & Tips
 
-Fun Facts & Variations
-
-• Massive possibilities: There are 6,670,903,752,021,072,936,960 (about 6.67 sextillion) valid 9×9 Sudoku grids.
-• Popular twists: Variants include Jigsaw Sudoku (irregularly shaped regions instead of 3×3 boxes) and Quadruple Sudoku (circle clues showing digits that must appear in four meeting cells). [1] (https://www.youtube.com/shorts/UB-sWNZFc1g), [2] (https://www.youtube.com/shorts/NXReUtjHPkI), [3] (https://www.britannica.com/topic/sudoku)
-Are you looking for beginner solving tips, classic variations, or fun math facts about the grid?
+• Look for nearly full lines or boxes: Check rows, columns, or 3×3 boxes missing just one or two numbers, then place what is left. [1] (https://www.youtube.com/watch?v=xPk8ZH7iD_Y&t=15), [2] (https://www.youtube.com/watch?v=PUTKT8Hon1o)
+• Scan one number at a time: Pick a number (like 7) and scan rows and columns already holding a 7 to block out spots in nearby boxes. [1] (https://www.youtube.com/watch?v=Z95T8VPTlEY), [2] (https://www.youtube.com/watch?v=PUTKT8Hon1o)
+• Jot down pencil marks: Write small candidate numbers in empty squares when a few digits might fit, then cross them out as you place more numbers. [1] (https://www.conceptispuzzles.com/index.aspx?uri=puzzle/sudoku/techniques), [2] (https://www.youtube.com/watch?v=8zRXDsGydeQ)
+• Switch spots when stuck: Move to another box or number if you hit a wall, and check out Sudoku.com's beginner rules guide or The New York Times' beginner solving guide for extra walkthroughs. [1] (https://sudoku.com/how-to-play/sudoku-rules-for-complete-beginners/), [2] (https://www.nytimes.com/2023/03/02/crosswords/how-to-solve-sudoku.html), [3] (https://www.youtube.com/watch?v=PUTKT8Hon1o)
+Watch these video walkthroughs to see how scanning and elimination work on a real grid:
+Want to try a quick practice puzzle together, or learn pencil-mark tricks like naked pairs and Snyder notation?
 """
 
         self.about_sdku = tk.Toplevel(self.root)
@@ -1088,12 +1094,25 @@ Are you looking for beginner solving tips, classic variations, or fun math facts
         github_link.pack()
         github_link.bind("<Button-1>", 
             lambda x : webbrowser.open("https://github.com/Tomm-Smith/Sudoku"))
-         
-        
+    
     # DEBUG
     def debug_(self):
         #print(self.root.geometry())
-        print(f"grid: {self.grid}")
+        #print(f"grid: {self.grid}")
+        
+        print("self.grid:")
+        for y in range(9):
+            for x in range(9):
+               print(f"{x}{y}:{self.grid[y][x]} | ", end="")
+            print()
+     
+        print("self.grid_lock")
+        for y in range(9):
+            for x in range(9):
+                print(f"{x}{y} {self.grid_lock[y][x]} | ", end="")
+            print()
+            
+        print("###---------------------------------------------------------------###")
         
     def cycle_grid(self, e=None, run=True):
         """
@@ -1125,7 +1144,7 @@ Are you looking for beginner solving tips, classic variations, or fun math facts
     def cheat_grid(self):
         self.grid = self.solution[:]
         self.update_grid()
-        print(f"GUI::cheat_grid(): sudoku.solve: {self.sudoku.solve()}")
+        if debug: print(f"GUI::cheat_grid(): sudoku.solve: {self.sudoku.solve()}")
     
     def show_peers_dbg(self):
         l = [1, 2, 3, 4, 5, 6, 7, 8, 9]
@@ -1235,6 +1254,8 @@ Are you looking for beginner solving tips, classic variations, or fun math facts
         return True
 
     def operator(self, e=None):
+        if not self.in_matrix:
+            return False
         self.in_matrix = False
         try:
             self.root.after_cancel(self.matrix_id)
