@@ -763,6 +763,8 @@ class GUI:
         self.root.clipboard_clear()
         self.root.clipboard_append(g_str)
         
+        self.notify("Copied grid.")
+        
         return True
         
     def draw_string(self, string):
@@ -1115,7 +1117,7 @@ Want to try a quick practice puzzle together, or learn pencil-mark tricks like n
     
     def notify(self, text):
         """Display a notification window in top left of grid."""
-        notify = self.grid_gui.create_rectangle(5, 3, 300, 30, fill="grey")
+        notify = self.grid_gui.create_rectangle(5, 3, 300, 35, fill="grey")
         
         txt = self.grid_gui.create_text(88, 17, text=text, font=("Arial", 20))
 
@@ -1126,7 +1128,7 @@ Want to try a quick practice puzzle together, or learn pencil-mark tricks like n
             for e in i:
                 self.grid_gui.delete(e)
             
-        self.root.after(5000, delete_notify) 
+        self.root.after(3000, delete_notify) 
 
     def cycle_grid(self, e=None, run=True):
         """

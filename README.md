@@ -9,7 +9,7 @@ References:
 </p>
 
 ## :book: About
-Sudoku derives from not being able to solve a sudoku puzzle, via my own  logical means. 
+Sudoku.
 
 Purpose:<br />
 	- Explore custom UI development in tkinter<br />
