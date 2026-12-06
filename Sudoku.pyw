@@ -4,39 +4,20 @@
 
 
 Notes:
-- 500x500 playing area
-- Detachable, attachable, and right/left click number placement options. 
-- Right/Left click options would show a number drop down respectively with left
-  being answers and right being notes.
-  EASTER EGG: 
 - Solving should actively show the number changes as the algorithm works.
     - Enable/Disable
     - Speed control
     
 TODO:
- - When selecting candidates it will be likely to populate numerous with one 
-   event. Candidate popup should stay up until terminated with some convenient
-   method. -Double click? -Click off? -click on grid?
-   - Accompanied by a settings option to change the behavior to single click.
- - Settings: Be able to show/hide candidates and preserve the selected candidates
-   through event.
- - Consolidate toggle_cand() and toggle_peers() or leave seperate?
- -* Draw peer indexes on the edge of the grid in the format of norvig.com
+ - Draw peer indexes on the edge of the grid in the format of norvig.com
+   incorporate with settings.
    
 IDEAS:
-- candidate selection: extra popup options to flag blocks as specific?
 - Save state?
-- Persistant?
-- Bulk enter? Open an input and take the numbers sequentially left-right, 
-  top-bottom.
 - Settings > Proven Candidates: Shows all candidates that are proven by visible
   grid.
 - Settings > 3D Medusa: highlight all 3D Medusa pairs in colors/ways.
   - Faint line in backdrop connecting the two.
-- Easter Egg: About Me click signature causes a pattern to loop on grid
-  - Matrix Pattern
-  - Random numbers
-  - Fibonacci
 
 BUGS:
 - Sporadically when selecting candidates, the displayed candidate will be a 
@@ -216,7 +197,7 @@ class Sudoku():
                 
         return True
     
-class GridSelect(): #TODO: Rename to... GridSelect()
+class GridSelect():
     """
     TODO:
     - Incorporate window dimensions from the parent. EG. Class argument
@@ -469,6 +450,8 @@ class GUI:
         self.peer_img[6] = tk.PhotoImage(file="img/peer-7.gif")
         self.peer_img[7] = tk.PhotoImage(file="img/peer-8.gif")
         self.peer_img[8] = tk.PhotoImage(file="img/peer-9.gif")
+
+        self.notify_close = tk.PhotoImage(file="img/notify-close.gif")
 
         # GUI Method
         self.__gui__()
@@ -973,11 +956,18 @@ class GUI:
     def solve(self):
         r = self.sudoku.solve()
         print(f"solve(): r: {r}")
+        
+        # True
+        if r:
+            self.notify("Solved: True")
+        # False
+        else:
+            self.notify("Solved: False")
+            
         self.update_grid()
    
     def forge(self):
-        self.reset_grid()
-        self.clear_grid()
+        None
         
         return True
         
@@ -1112,7 +1102,22 @@ Want to try a quick practice puzzle together, or learn pencil-mark tricks like n
             print()
             
         print("###---------------------------------------------------------------###")
+    
+    def notify(self, text):
+        """Display a notification window in top left of grid."""
+        notify = self.grid_gui.create_rectangle(5, 3, 300, 30, fill="grey")
         
+        txt = self.grid_gui.create_text(88, 17, text=text, font=("Arial", 20))
+
+        #close = self.grid_gui.create_image(290, 17, image=self.notify_close)
+        
+        def delete_notify():
+            i = [notify, txt]
+            for e in i:
+                self.grid_gui.delete(e)
+            
+        self.root.after(5000, delete_notify) 
+
     def cycle_grid(self, e=None, run=True):
         """
         #BUG: When update() is running and the window is moved, it SOMETIMES
