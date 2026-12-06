@@ -9,7 +9,12 @@ References:
 </p>
 
 ## :book: About
-Sudoku.
+Sudoku derives from not being able to solve a sudoku puzzle, via my own  logical means. 
+
+Purpose:<br />
+	- Explore custom UI development in tkinter<br />
+	- Setup tools for analysis of sudoku<br />
+	
 <br />
 <div align="center">
 	<a href="https://github.com/Tomm-Smith/Sudoku/issues/new?labels=bug&template=bug-report---.md">Report Bug</a>

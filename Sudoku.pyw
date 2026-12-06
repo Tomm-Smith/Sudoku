@@ -507,7 +507,6 @@ class GUI:
             self.settings.add_cascade(label="Reduce Speed", menu=self.ls)
             
             self.settings.add_command(label="Solve Loop", command=None)
-            self.settings.add_command(label="Input String", command=None)
             self.settings.add_command(label="Theme", command=None)
             self.menubar.add_cascade(label="Settings", menu=self.settings)
         
@@ -968,7 +967,6 @@ class GUI:
         
     def solve(self):
         r = self.sudoku.solve()
-        print(f"solve(): r: {r}")
         
         # True
         if r:
@@ -993,27 +991,26 @@ class GUI:
     
     # About Methods      
     def about_sudoku(self):
-        blob = """Sudoku is a logic-based number puzzle played on a 9×9 grid divided into nine 3×3 boxes, where you fill in the digits 1 through 9 without repeating any digit in a row, column, or box. Even though it uses numbers, it requires zero math—just pure deduction. [1] (https://en.wikipedia.org/wiki/Sudoku), [2] (https://www.youtube.com/shorts/ScB9AcipGOg), [3] (https://www.britannica.com/topic/sudoku)
+        blob = """Sudoku is a logic-based number puzzle played on a 9×9 grid divided into nine 3×3 boxes, where you fill in the digits 1 through 9 without repeating any digit in a row, column, or box. Even though it uses numbers, it requires zero math—just pure deduction.
 
 How It Works
-Fill a 9×9 grid of 81 squares with the numbers 1 through 9 so every row, every column, and every 3×3 box contains each digit once with no repeats. No math is needed—it is purely a game of logic and elimination. [1] (https://www.youtube.com/watch?v=1Zzw51l74g0), [2] (https://www.youtube.com/watch?v=PUTKT8Hon1o), [3] (https://www.youtube.com/shorts/nOOha83uZIk), [4] (https://www.youtube.com/shorts/ScB9AcipGOg), [5] (https://www.youtube.com/watch?v=sxfDdYvY0Kg&t=63)
+Fill a 9×9 grid of 81 squares with the numbers 1 through 9 so every row, every column, and every 3×3 box contains each digit once with no repeats. No math is needed—it is purely a game of logic and elimination.
 
 Core Rules
 
 • Rows and columns: Each of the 9 horizontal rows and 9 vertical columns must hold the numbers 1–9 once.
 • 3×3 boxes: The grid is split into nine 3×3 boxes marked by bold lines, and each box must also hold 1–9 once.
 • Starting clues: Puzzles start with some numbers already filled in; more starting numbers usually mean an easier puzzle, and a standard Sudoku has one unique solution.
-• No guessing: Use logic to rule out spots rather than guessing. [1] (https://www.youtube.com/watch?v=8zRXDsGydeQ), [2] (https://sudoku.com/how-to-play/sudoku-rules-for-complete-beginners/), [3] (https://www.nytimes.com/2023/03/02/crosswords/how-to-solve-sudoku.html), [4] (https://www.youtube.com/watch?v=xPk8ZH7iD_Y&t=15), [5] (https://www.youtube.com/watch?v=1Zzw51l74g0), [6] (https://www.youtube.com/shorts/ScB9AcipGOg)
+• No guessing: Use logic to rule out spots rather than guessing. 
 
 Beginner Steps & Tips
 
-• Look for nearly full lines or boxes: Check rows, columns, or 3×3 boxes missing just one or two numbers, then place what is left. [1] (https://www.youtube.com/watch?v=xPk8ZH7iD_Y&t=15), [2] (https://www.youtube.com/watch?v=PUTKT8Hon1o)
-• Scan one number at a time: Pick a number (like 7) and scan rows and columns already holding a 7 to block out spots in nearby boxes. [1] (https://www.youtube.com/watch?v=Z95T8VPTlEY), [2] (https://www.youtube.com/watch?v=PUTKT8Hon1o)
-• Jot down pencil marks: Write small candidate numbers in empty squares when a few digits might fit, then cross them out as you place more numbers. [1] (https://www.conceptispuzzles.com/index.aspx?uri=puzzle/sudoku/techniques), [2] (https://www.youtube.com/watch?v=8zRXDsGydeQ)
-• Switch spots when stuck: Move to another box or number if you hit a wall, and check out Sudoku.com's beginner rules guide or The New York Times' beginner solving guide for extra walkthroughs. [1] (https://sudoku.com/how-to-play/sudoku-rules-for-complete-beginners/), [2] (https://www.nytimes.com/2023/03/02/crosswords/how-to-solve-sudoku.html), [3] (https://www.youtube.com/watch?v=PUTKT8Hon1o)
+• Look for nearly full lines or boxes: Check rows, columns, or 3×3 boxes missing just one or two numbers, then place what is left.
+• Scan one number at a time: Pick a number (like 7) and scan rows and columns already holding a 7 to block out spots in nearby boxes.
+• Jot down pencil marks: Write small candidate numbers in empty squares when a few digits might fit, then cross them out as you place more numbers.
+• Switch spots when stuck: Move to another box or number if you hit a wall, and check out Sudoku.com's beginner rules guide or The New York Times' beginner solving guide for extra walkthroughs.
 Watch these video walkthroughs to see how scanning and elimination work on a real grid:
-Want to try a quick practice puzzle together, or learn pencil-mark tricks like naked pairs and Snyder notation?
-"""
+Want to try a quick practice puzzle together, or learn pencil-mark tricks like naked pairs and Snyder notation?"""
 
         self.about_sdku = tk.Toplevel(self.root)
         self.about_sdku.geometry(f"600x450+{self.grid_gui.winfo_rootx()}+{self.grid_gui.winfo_rooty()}")
