@@ -58,8 +58,7 @@ if debug:
 
 
 class Sudoku():
-    """ Completely AI generated, simply plugged in.
-    """
+    """AI generated, simply plugged in."""
     def __init__(self, grid):
         self.grid = grid
     
