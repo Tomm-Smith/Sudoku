@@ -425,7 +425,7 @@ class GUI:
         self.grid_width = 456 + 6
         self.grid_height = 456 + 6
         
-        self.root.geometry("466x466+1998+350")
+        if debug: self.root.geometry("466x466+1998+350")
         
         self.block_x = 50
         self.block_y = 50
