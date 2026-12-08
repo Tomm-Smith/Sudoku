@@ -31,13 +31,14 @@ import tkinter as tk
 from PIL import Image, ImageTk
 import math
 import random
+from copy import deepcopy
 
 debug = False
 if debug:
     import random
     import time
 
-
+ 
 class Sudoku():
     """AI generated, simply plugged in."""
     def __init__(self, grid):
@@ -415,7 +416,7 @@ class GUI:
         self.vanilla_lock = [[False] * 9 for _ in range(9)]
         
         self.grid = self.vanilla_grid[:]
-        self.grid_lock = self.vanilla_grid[:]
+        self.grid_lock = self.vanilla_lock[:]
         self.update_loop = False
         
         self.sudoku = Sudoku(self.grid)
@@ -986,7 +987,7 @@ class GUI:
         
     def reset_grid(self):
         self.grid = self.vanilla_grid[:]
-        self.grid_lock = self.vanilla_lock[:]
+        self.grid_lock = deepcopy(self.vanilla_lock)
         if debug:
             print(f"GUI:reset_grid(): self.grid: {self.grid}")
             print(f"GUI:reset_grid(): self.grid_lock: {self.grid_lock}")
