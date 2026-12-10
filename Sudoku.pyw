@@ -1,32 +1,5 @@
 #!/usr/bin/env python3
 
-"""
-
-
-Notes:
-- Solving should actively show the number changes as the algorithm works.
-    - Enable/Disable
-    - Speed control
-    
-TODO:
- - Draw peer indexes on the edge of the grid in the format of norvig.com
-   incorporate with settings.
-   
-IDEAS:
-- Save state?
-- Settings > Proven Candidates: Shows all candidates that are proven by visible
-  grid.
-- Settings > 3D Medusa: highlight all 3D Medusa pairs in colors/ways.
-  - Faint line in backdrop connecting the two.
-
-BUGS:
-- Sporadically when selecting candidates, the displayed candidate will be a 
-  block off by 1. It seems to always be the right or bottom-right of selected.
-  Corresponds with the cursor and displays the selected candidate on the grid, 
-  under the popup. Due to the padding of the popup() event area. Repeatable if 
-  click event happens on the outer 3px(?) border of the cell.
-"""
-
 import tkinter as tk
 from PIL import Image, ImageTk
 import math
@@ -40,17 +13,14 @@ if debug:
 
  
 class Sudoku():
-    """AI generated, simply plugged in."""
     def __init__(self, grid):
         self.grid = grid
     
     def is_valid(self, board, row, col, num):
-        # Check row and column
         for i in range(9):
             if board[row][i] == num or board[i][col] == num:
                 return False
         
-        # Check 3x3 subgrid
         start_row, start_col = 3 * (row // 3), 3 * (col // 3)
         for i in range(3):
             for j in range(3):
@@ -59,16 +29,12 @@ class Sudoku():
         return True
     
     def generate(self, clues=35):
-        # 1. Create a full valid board
-        #self.grid = [[0] * 9 for _ in range(9)]
         self.fill_board(self.grid)
         solution = [row[:] for row in self.grid]
         
-        # 2. Create a randomized list of all 81 cell coordinates
         cells = [(r, c) for r in range(9) for c in range(9)]
         random.shuffle(cells)
         
-        # 3. Remove numbers while maintaining a unique solution
         cells_to_remove = 81 - max(17, min(81, clues)) # 17 is the mathematical minimum
         removed = 0
         
@@ -78,7 +44,6 @@ class Sudoku():
             backup = self.grid[r][c]
             self.grid[r][c] = 0
             
-            # Ensure only 1 solution exists
             board_copy = [row[:] for row in self.grid]
             if self.count_solutions(board_copy) != 1:
                 self.grid[r][c] = backup
@@ -199,19 +164,8 @@ class Sudoku():
         return True
     
 class GridSelect():
-    """
-    TODO:
-    - Incorporate window dimensions from the parent. EG. Class argument
-    - pass self.candidates to class for highlighting the populated candidates
-      and disabling selection.
-    - Right click on selection to select multiple, though this should be disablable
-    - Extra buttons at bottom of popup to allow for clearing all candidates, 
-      this should be a boolean at popup() call.
-    # BUGS
-
-    """
+    """"""
     def __init__(self, grid):
-        #super().__init__(grid)
         self.grid = grid
         
         self.width = 50
@@ -241,7 +195,7 @@ class GridSelect():
         self.x = math.floor(e.x / self.width)
         self.y = math.floor(e.y / (self.height - self.y_offset))
         
-        # Only allow one popup at a time
+        # Only allow one popup at a time / prevent ghost popups
         if self.wid != None:
             self.popup_destroy()
             
@@ -256,13 +210,6 @@ class GridSelect():
         self.pu.bind("<Button-1>", self.click_event)
         self.pu.bind("<Motion>", self.highlight_block)
         self.pu.bind("<Escape>", self.popup_destroy)
-        # BUG: Decide a better way of doing this. The popup window behaves 
-        #   better when persistant. However, with right/left click bound, 
-        #   what is the answer for an intuitive <Esc> without choosing a 
-        #   selection?
-        #   - Click again in the same unit?
-        #   - Exit button, <Esc> bind, and maybe a <Double-Button>?
-        #self.pu.bind("<Leave>", self.popup_destroy)
         
         # y+15 for accessories, +23 to comfortably offset center
         x = e.x + 23
@@ -284,6 +231,7 @@ class GridSelect():
         self.pu_img = self.pu.create_image(25, 32,
                                            image=self.cand_slct_bg)
 
+        # callback aa0
         if callback != None:
             # DEBUG
             if debug: print("GridSelect::popup(): callback != None - 3OG")
@@ -295,10 +243,6 @@ class GridSelect():
 
     def click_event(self, e):
         nums = [[1,2,3],[4,5,6],[7,8,9]]
-        #x = math.floor(e.x / 31)
-        #y = math.floor(e.y / 31)
-                
-        #print(f"GridSelect::click_event(): x{x}y{y} r{nums[y][x]}")
         x,y = 0,0
 
         if e.y < 15:
@@ -340,7 +284,6 @@ class GridSelect():
         self.popup_destroy()
 
         if self.callback != None:
-            # DEBUG
             if debug:
                 print("GridSelect::click_event(): callback != None")
                 print(f"CuPop:click_event(): x{x}y{y} e.x{e.x}e.y{e.y}")
@@ -388,9 +331,6 @@ class GridSelect():
                                 fill="red", tags="highlight")
         self.pu.tag_raise(self.pu_img)
    
-    def xy2grid(self):
-        None
-   
     def popup_destroy(self, e=None):
         """Destroy popup"""
         self.pu.delete(self.pu_img)
@@ -411,7 +351,7 @@ class GUI:
         self.block_x = 50
         self.block_y = 50
         
-        # Copy vanilla list for reset
+        # Vanilla list for reset
         self.vanilla_grid = [[0] * 9 for _ in range(9)]
         self.vanilla_lock = [[False] * 9 for _ in range(9)]
         
@@ -421,7 +361,6 @@ class GUI:
         
         self.sudoku = Sudoku(self.grid)
         
-        # Populate a 3 dimensional list containing peer candidates[y][x][c]
         self.candidates = [[[None for _ in range(9)]
                                   for _ in range(9)]
                                   for _ in range(9)]
@@ -454,7 +393,6 @@ class GUI:
 
         self.notify_close = tk.PhotoImage(file="img/notify-close.gif")
 
-        # GUI Method
         self.__gui__()
     
     # GUI Methods
@@ -473,7 +411,6 @@ class GUI:
         self.file.add_command(label="Verify", command=self.verify)
         self.file.add_separator()
         self.file.add_command(label="Solve", command=self.solve)
-        #self.file.add_command(label="Forge", command=self.forge)
         self.file.add_separator()
         self.file.add_command(label="Input String", command=self.input_string)
         self.file.add_command(label="Output String", command=self.output_string)
@@ -500,7 +437,6 @@ class GUI:
             
             self.settings.add_command(label="Sticky Popup", command=None)
 
-            #self.lpsp = self.settings.add_command(label="Loop Speed", command=None)
             self.ls = tk.Menu(self.settings, tearoff=0)
             self.ls.add_command(label="1x", command=None)
             self.ls.add_command(label="2x", command=None)
@@ -518,7 +454,7 @@ class GUI:
         self.about.add_command(label="About Me", command=self.about_me)
         self.menubar.add_cascade(label="About", menu=self.about)
         
-        # Debug
+        # Debug methods
         if debug:
             self.debug = tk.Menu(self.menubar, tearoff=0)
             self.debug.add_command(label="debug_()", command=self.debug_)
@@ -548,28 +484,27 @@ class GUI:
             
         self.root.config(menu=self.menubar)
      
-        ### Draw grid and supporting images
         self.__draw_grid__()
         self.__draw_candidates__()
         self.__draw_peers__()
         
-        ### Events
         self.__events__()
         
     def __draw_grid__(self):
-        ### Draw grid border
+        """Draw grid
+            9x9, 1px peer separator, 3px unit separator"""
         self.grid_bd = tk.Canvas(self.root, width=self.grid_width + 4,
                                  height=self.grid_height + 4,
                                  bd=0, highlightthickness=0)
         self.grid_bd.pack()
         
-        # North and West grey border lines
+        # North and West aestetic border lines
         self.grid_bd.create_line(0, 0, self.grid_width + 4, 0, fill="#a0a0a0")
         self.grid_bd.create_line(0, 1, self.grid_width + 4, 1, fill="#a0a0a0")
         self.grid_bd.create_line(0, 0, 0, self.grid_height + 4, fill="#a0a0a0")
         self.grid_bd.create_line(1, 0, 1, self.grid_height + 4, fill="#a0a0a0")
         
-        # East and South white border lines
+        # East and South aestetic border lines
         self.grid_bd.create_line(self.grid_width + 2, 2,
                                  self.grid_width + 2, self.grid_height + 3,
                                  fill="#a0a0a0")
@@ -583,7 +518,7 @@ class GUI:
                                  self.grid_width + 3, self.grid_height + 3,
                                  fill="#a0a0a0")
         
-        ### Draw grid
+        # Draw grid
         self.grid_gui = tk.Canvas(self.grid_bd, width=self.grid_width,
                               height=self.grid_height,
                               bd=0, highlightthickness=0)
@@ -609,15 +544,13 @@ class GUI:
                 self.grid_gui.create_line(x, m + 2, self.grid_width, m + 2)
                 
                 m += 2
-            
             m += 1
 
     def __draw_candidates__(self):
         """
         - 10x12 candidate blocks
         - x: 5px margin, 5px padding
-        - y: 1 px margin, 3px padding
-        """
+        - y: 1 px margin, 3px padding"""
         # canvas constants
         x = 5
         y = 4
@@ -714,8 +647,7 @@ class GUI:
             yy += h + 9 + 1
     
     def __events__(self):
-        # TODO: Clearly document the callback path of these methods.
-        #       Arguments are defined in GridSelect::left_click()
+        # callback aa0
         self.grid_gui.bind("<Button-1>", 
             lambda e : self.btn_1_event(e))
         self.grid_gui.bind("<Button-3>", 
@@ -769,11 +701,9 @@ class GUI:
         return True
         
     def draw_string(self, string):
-        """ Take an input string and populate the grid.
-        308967001040352080020000070070000090000873000500010003004705100905400207830621004
+        """Take an input string and populate the grid.
         
-        TODO: validate input and accept 0's, periods, etc.
-        """
+        TODO: validate input and accept 0's, periods, etc."""
         self.clear_grid()
         step = 0
         if debug: print(f"grid:{self.grid}")
@@ -788,10 +718,6 @@ class GUI:
         if debug: print(f"grid: {self.grid}")   
     
     def update_grid(self):
-        """
-         - draw - 
-         - loop - 
-        """
         self.clear_grid()
         
         for y in range(len(self.grid)):
@@ -805,7 +731,6 @@ class GUI:
         self.hide_peer(all=True)
 
     def clear_unit(self, x, y, type=None):
-        """Clear the unit of described type."""
         if type == "cand":
             for i in range(9):
                 self.hide_cand(x, y, cell=True)
@@ -858,7 +783,6 @@ class GUI:
                                 state=state) 
                                 
     def show_cand(self, x=None, y=None, n=None, all=False):
-        """ BUG: """
         if all:
             self.grid_gui.itemconfig("candidates", state="normal")
                                              
@@ -871,8 +795,6 @@ class GUI:
                                      state="normal")
         
     def hide_cand(self, x=None, y=None, n=None, cell=False, all=False):
-        """Hide candidates"""
-        #TODO: define clearly x, y with explicit arguments, not None
         if all:
             self.grid_gui.itemconfig("candidates", state="hidden")
         
@@ -915,7 +837,7 @@ class GUI:
                                      state="hidden")
 
     def xy2grid(self, x, y):
-        """Given xy, return the grid location of xy click coordinates.
+        """Given xy geometry coordinates, return the grid location.
             - Returns (x, y)"""
         xx = math.floor(x / self.block_x)
         yy = math.floor(y / self.block_y)
@@ -926,7 +848,7 @@ class GUI:
         return (xx, yy)
     
     def grid2xy(self, x, y):
-        """ Given xy grid coordinate return the TKinter geometry coordinate."""
+        """ Given xy grid location return the geometry coordinate."""
         xx = x * 51 
         yy = y * 51
         
@@ -941,6 +863,21 @@ class GUI:
             yy += 4
             
         return (xx, yy)
+
+    def notify(self, text):
+        """Display a notification window in top left of grid."""
+        notify = self.grid_gui.create_rectangle(5, 3, 300, 35, fill="grey")
+        
+        txt = self.grid_gui.create_text(88, 17, text=text, font=("Arial", 20))
+
+        #close = self.grid_gui.create_image(290, 17, image=self.notify_close)
+        
+        def delete_notify():
+            i = [notify, txt]
+            for e in i:
+                self.grid_gui.delete(e)
+            
+        self.root.after(3000, delete_notify) 
     
     # Sudoku Methods
     def generate(self, e=None):
@@ -980,11 +917,6 @@ class GUI:
             
         self.update_grid()
    
-    def forge(self):
-        None
-        
-        return True
-        
     def reset_grid(self):
         self.grid = self.vanilla_grid[:]
         self.grid_lock = deepcopy(self.vanilla_lock)
@@ -1052,9 +984,7 @@ Want to try a quick practice puzzle together, or learn pencil-mark tricks like n
         # Show About
         about.deiconify()
         
-        # Naval Sailors Morse Image
         image = Image.open("newspaper-sudoku.jpg")
-        # W x H
         image.thumbnail((200, 200))
         photo = ImageTk.PhotoImage(image)
         
@@ -1081,7 +1011,6 @@ Want to try a quick practice puzzle together, or learn pencil-mark tricks like n
         lb3.pack()
         
         # Author Information
-        
         author_lbl = tk.Label(about, text="Tom Smith", justify="left")
         author_lbl.pack()
         author_lbl.bind("<Double-1>", self.neo)
@@ -1116,26 +1045,12 @@ Want to try a quick practice puzzle together, or learn pencil-mark tricks like n
             
         print("###---------------------------------------------------------------###")
     
-    def notify(self, text):
-        """Display a notification window in top left of grid."""
-        notify = self.grid_gui.create_rectangle(5, 3, 300, 35, fill="grey")
-        
-        txt = self.grid_gui.create_text(88, 17, text=text, font=("Arial", 20))
-
-        #close = self.grid_gui.create_image(290, 17, image=self.notify_close)
-        
-        def delete_notify():
-            i = [notify, txt]
-            for e in i:
-                self.grid_gui.delete(e)
-            
-        self.root.after(3000, delete_notify) 
-
     def cycle_grid(self, e=None, run=True):
         """
         #BUG: When update() is running and the window is moved, it SOMETIMES
             moves back to the original position.
         TODO: Make this method exitable by user input.
+         - Is this method still needed or legacy?
         """
         self.root.bind("<Escape>", lambda e : self.cycle_grid(run=False))
         #self.root.bind("<Button-1>", lambda e : self.update_grid(run=False))
