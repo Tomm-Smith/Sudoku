@@ -13,6 +13,9 @@ if debug:
 
  
 class Sudoku():
+    """Functional operations for Sudoku processing.
+        - AI generated code for modular development
+    """
     def __init__(self, grid):
         self.grid = grid
     
@@ -35,7 +38,7 @@ class Sudoku():
         cells = [(r, c) for r in range(9) for c in range(9)]
         random.shuffle(cells)
         
-        cells_to_remove = 81 - max(17, min(81, clues)) # 17 is the mathematical minimum
+        cells_to_remove = 81 - max(17, min(81, clues))
         removed = 0
         
         for r, c in cells:
@@ -63,7 +66,6 @@ class Sudoku():
                             if self.solve():
                                 return True
 
-                            # Backtrack if the current path fails
                             self.grid[row][col] = 0
 
                     return False
@@ -164,7 +166,9 @@ class Sudoku():
         return True
     
 class GridSelect():
-    """"""
+    """Draw grid selection popup on drawing area.
+    
+    """
     def __init__(self, grid):
         self.grid = grid
         
@@ -188,7 +192,7 @@ class GridSelect():
     def popup(self, e=None, callback=None, trash_callback=None):
         """
         Callback:
-            - Calls with e.x, e.y, and selected number as arguments
+            - Calls with e.x, e.y, and selected number as arguments - aa0
         """
         self.e = e
         
@@ -234,12 +238,11 @@ class GridSelect():
 
         # callback aa0
         if callback != None:
-            # DEBUG
-            if debug: print("GridSelect::popup(): callback != None - 3OG")
+            if debug: print("GridSelect::popup(): callback != None - aa0")
             self.callback = callback
         
         if trash_callback != None:
-            if debug: print("GridSelect::popup(): trash_callback != None - 3OH")
+            if debug: print("GridSelect::popup(): trash_callback != None - aa0")
             self.trash_callback = trash_callback
 
     def click_event(self, e):
@@ -339,6 +342,7 @@ class GridSelect():
         self.wid = None
 
 class GUI:
+    """GUI main()"""
     def __init__(self):
         self.root = tk.Tk()
         self.root.resizable(width=False, height=False)
@@ -355,11 +359,12 @@ class GUI:
         # Vanilla list for reset
         self.vanilla_grid = [[0] * 9 for _ in range(9)]
         self.vanilla_lock = [[False] * 9 for _ in range(9)]
-        self.vanilla_peers = [[[]] * 9 for _ in range(9)]
+        self.vanilla_cands = [[[]] * 9 for _ in range(9)]
         
         self.grid = self.vanilla_grid[:]
         self.grid_lock = self.vanilla_lock[:]
-        self.grid_peers = self.vanilla_peers[:]
+        self.grid_cands = self.vanilla_cands[:]
+        
         self.update_loop = False
         
         self.sudoku = Sudoku(self.grid)
@@ -723,7 +728,7 @@ class GUI:
                                              
         else:
             if debug:
-                print(f"GUI::show_cand(): x{x} y{y} num{n}") # DEBUG
+                print(f"GUI::show_cand(): x{x} y{y} num{n}")
             
             xy = self.xy2grid(x, y)
             self.grid_gui.itemconfig(self.candidates[xy[1]][xy[0]][n-1], 
@@ -805,7 +810,7 @@ class GUI:
         return (xx, yy)
     
     def grid2xy(self, x, y):
-        """ Given xy grid location return the geometry coordinate."""
+        """Given xy grid location return the geometry coordinates."""
         xx = x * 51 
         yy = y * 51
         
@@ -1046,6 +1051,8 @@ Want to try a quick practice puzzle together, or learn pencil-mark tricks like n
             for x in range(9):
                 print(f"{x}{y} {self.grid_lock[y][x]} | ", end="")
             print()
+        
+        #print("self.vanilla__cands")
             
         print("###---------------------------------------------------------------###")
     
@@ -1112,10 +1119,6 @@ Want to try a quick practice puzzle together, or learn pencil-mark tricks like n
         self.enter_matrix()
         
     def enter_matrix(self):
-        """ "Neo, sooner or later you're going to realize just as I 
-             did that there's a difference between knowing the path and walking 
-             the path. - Morpheus"
-        """
         self.hide_peer(all=True)
         
         for i in range(len(self.matrix)):
@@ -1136,7 +1139,6 @@ Want to try a quick practice puzzle together, or learn pencil-mark tricks like n
             trail = 0
             
             if self.matrix[i][0][1] >= 0:
-                # Cascade onto grid 
                 if self.matrix[i][0][1] == 0:
                     trail = 1
                 elif self.matrix[i][0][1] == 1:
@@ -1145,8 +1147,6 @@ Want to try a quick practice puzzle together, or learn pencil-mark tricks like n
                     trail = 3
                 elif self.matrix[i][0][1] == 3:
                     trail = 4
-                
-                # Cascade off grid
                 elif self.matrix[i][0][1] == 8:
                     invert = True
                     trail = 4       
@@ -1160,7 +1160,6 @@ Want to try a quick practice puzzle together, or learn pencil-mark tricks like n
                     invert = True
                     trail = 1
 
-                # Reset neo
                 elif self.matrix[i][0][1] == 12:
                     self.agents.remove(self.matrix[i][0][0])
                     self.matrix[i] = [[0, 0], 0]
