@@ -208,6 +208,7 @@ class GridSelect():
                             bd=0, highlightthickness=0)
                             
         self.pu.bind("<Button-1>", self.click_event)
+        #self.pu.bind("<Button-3>", self.click_event)
         self.pu.bind("<Motion>", self.highlight_block)
         self.pu.bind("<Escape>", self.popup_destroy)
         
@@ -354,9 +355,11 @@ class GUI:
         # Vanilla list for reset
         self.vanilla_grid = [[0] * 9 for _ in range(9)]
         self.vanilla_lock = [[False] * 9 for _ in range(9)]
+        self.vanilla_peers = [[[]] * 9 for _ in range(9)]
         
         self.grid = self.vanilla_grid[:]
         self.grid_lock = self.vanilla_lock[:]
+        self.grid_peers = self.vanilla_peers[:]
         self.update_loop = False
         
         self.sudoku = Sudoku(self.grid)
@@ -670,53 +673,6 @@ class GUI:
         self.c_pu.popup(e, self.toggle_cand, self.clear_unit)
 
     # GUI Support Methods
-    def input_string(self):
-        ips = tk.Toplevel(self.root)
-
-        g_str = "450x25"
-        x = self.root.winfo_x()
-        y = self.root.winfo_y()
-        ips.geometry(f"{g_str}+{x + 10}+{y + 60}")
-
-        input = tk.Entry(ips, width=67)
-        input.grid(row=0, column=0)
-        input.focus()
-        
-        ok = tk.Button(ips, text="Ok", width=5, height=1, 
-                       command=lambda : self.draw_string(input.get()))
-        ok.grid(row=0, column=1)
-        
-    def output_string(self):
-        g_str = ""
-        
-        for y in range(9):
-            for x in range(9):
-                g_str += str(self.grid[y][x])
-                
-        self.root.clipboard_clear()
-        self.root.clipboard_append(g_str)
-        
-        self.notify("Copied grid.")
-        
-        return True
-        
-    def draw_string(self, string):
-        """Take an input string and populate the grid.
-        
-        TODO: validate input and accept 0's, periods, etc."""
-        self.clear_grid()
-        step = 0
-        if debug: print(f"grid:{self.grid}")
-        for y in range(9):
-            for x in range(9):
-                self.grid[y][x] = int(string[step:step+1])
-                step += 1
-   
-                if self.grid[y][x] != 0:
-                    self.show_peer(x, y, self.grid[y][x])
-                    
-        if debug: print(f"grid: {self.grid}")   
-    
     def update_grid(self):
         self.clear_grid()
         
@@ -724,11 +680,6 @@ class GUI:
             for x in range(len(self.grid)):
                 if self.grid[y][x] != 0:
                     self.show_peer(x, y)
-                    
-    def clear_grid(self):     
-        self.update_loop = False
-        self.hide_cand(all=True)
-        self.hide_peer(all=True)
 
     def clear_unit(self, x, y, type=None):
         if type == "cand":
@@ -743,8 +694,14 @@ class GUI:
         for i in range(9):
             self.hide_cand(x, y, cell=True)
         self.hide_peer(x, y, cell=True)
-        return True
-        
+        return True                    
+
+    def clear_grid(self):
+        """Clear grid of candidates and peers"""
+        self.update_loop = False
+        self.hide_cand(all=True)
+        self.hide_peer(all=True)
+
     def toggle_cand(self, x, y, n=None):
         xy = self.xy2grid(x, y)
         state = self.grid_gui.itemcget(self.candidates[xy[1]][xy[0]][n-1], \
@@ -758,30 +715,8 @@ class GUI:
             state = "hidden"
             
         self.grid_gui.itemconfig(self.candidates[xy[1]][xy[0]][n-1], 
-                                state=state)
-                                
-    def toggle_peer(self, x, y, n=None):
-        xy = self.xy2grid(x, y)
-        x = xy[0]
-        y = xy[1]
-        
-        state = self.grid_gui.itemcget(self.peers[xy[1]][xy[0]][n-1], \
-                                "state")
-        
-        self.grid_gui.itemconfig(self.peers[y][x][self.grid[y][x] - 1],
-                                 state="hidden")        
+                                state=state)                                
 
-        if state == "normal":
-            self.grid[y][x] = 0
-            state = "hidden"
-            
-        elif state == "hidden":
-            self.grid[y][x] = n
-            state = "normal"
-
-        self.grid_gui.itemconfig(self.peers[y][x][n-1], 
-                                state=state) 
-                                
     def show_cand(self, x=None, y=None, n=None, all=False):
         if all:
             self.grid_gui.itemconfig("candidates", state="normal")
@@ -806,6 +741,28 @@ class GUI:
             xy = self.xy2grid(x, y)
             self.grid_gui.itemconfig(self.candidates[xy[1]][xy[0]][n-1], 
                                      state="hidden")
+
+    def toggle_peer(self, x, y, n=None):
+        xy = self.xy2grid(x, y)
+        x = xy[0]
+        y = xy[1]
+        
+        state = self.grid_gui.itemcget(self.peers[xy[1]][xy[0]][n-1], \
+                                "state")
+        
+        self.grid_gui.itemconfig(self.peers[y][x][self.grid[y][x] - 1],
+                                 state="hidden")        
+
+        if state == "normal":
+            self.grid[y][x] = 0
+            state = "hidden"
+            
+        elif state == "hidden":
+            self.grid[y][x] = n
+            state = "normal"
+
+        self.grid_gui.itemconfig(self.peers[y][x][n-1], 
+                                state=state)
 
     def show_peer(self, x=None, y=None, n=None, disabled=False, all=False):
         if all:
@@ -878,7 +835,54 @@ class GUI:
                 self.grid_gui.delete(e)
             
         self.root.after(3000, delete_notify) 
-    
+
+    def input_string(self):
+        ips = tk.Toplevel(self.root)
+
+        g_str = "450x25"
+        x = self.root.winfo_x()
+        y = self.root.winfo_y()
+        ips.geometry(f"{g_str}+{x + 10}+{y + 60}")
+
+        input = tk.Entry(ips, width=67)
+        input.grid(row=0, column=0)
+        input.focus()
+        
+        ok = tk.Button(ips, text="Ok", width=5, height=1, 
+                       command=lambda : self.draw_string(input.get()))
+        ok.grid(row=0, column=1)
+        
+    def output_string(self):
+        g_str = ""
+        
+        for y in range(9):
+            for x in range(9):
+                g_str += str(self.grid[y][x])
+                
+        self.root.clipboard_clear()
+        self.root.clipboard_append(g_str)
+        
+        self.notify("Copied grid.")
+        
+        return True
+        
+    def draw_string(self, string):
+        """Take an input string and populate the grid.
+        
+        TODO: validate input and accept 0's, periods, etc."""
+        self.clear_grid()
+        step = 0
+        if debug: print(f"grid:{self.grid}")
+        for y in range(9):
+            for x in range(9):
+                self.grid[y][x] = int(string[step:step+1])
+                step += 1
+   
+                if self.grid[y][x] != 0:
+                    self.show_peer(x, y, self.grid[y][x])
+                    
+        if debug: print(f"grid: {self.grid}")   
+        
     # Sudoku Methods
     def generate(self, e=None):
         self.reset_grid()
@@ -1103,7 +1107,7 @@ Want to try a quick practice puzzle together, or learn pencil-mark tricks like n
         self.matrix_time = 75
         self.root.bind("<MouseWheel>", self.trinity)
         
-        # show_cand(Fibonacci Sequence)
+        self.clear_grid()
         
         self.enter_matrix()
         
