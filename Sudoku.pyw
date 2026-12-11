@@ -6,7 +6,7 @@ import math
 import random
 from copy import deepcopy
 
-debug = False
+debug = 0
 if debug:
     import random
     import time
@@ -166,9 +166,7 @@ class Sudoku():
         return True
     
 class GridSelect():
-    """Draw grid selection popup on drawing area.
-    
-    """
+    """Draw grid selection popup on drawing area."""
     def __init__(self, grid):
         self.grid = grid
         
@@ -253,6 +251,7 @@ class GridSelect():
             # Delete button
             if e.x < 24:
                 if self.e.num == 1:
+                    # Trash callback aa0
                     self.trash_callback(self.x, self.y, "peer")
                     self.popup_destroy()
                 elif self.e.num == 3:
@@ -283,11 +282,10 @@ class GridSelect():
             else:
                 return
 
-
         self.selection = nums[y][x]
         self.popup_destroy()
 
-        if self.callback != None:
+        if self.callback != None: # Trash callback aa0
             if debug:
                 print("GridSelect::click_event(): callback != None")
                 print(f"CuPop:click_event(): x{x}y{y} e.x{e.x}e.y{e.y}")
@@ -361,6 +359,7 @@ class GUI:
         self.vanilla_lock = [[False] * 9 for _ in range(9)]
         self.vanilla_cands = [[[]] * 9 for _ in range(9)]
         
+        # Functional list
         self.grid = self.vanilla_grid[:]
         self.grid_lock = self.vanilla_lock[:]
         self.grid_cands = self.vanilla_cands[:]
@@ -369,6 +368,7 @@ class GUI:
         
         self.sudoku = Sudoku(self.grid)
         
+        # GUI iid's
         self.candidates = [[[None for _ in range(9)]
                                   for _ in range(9)]
                                   for _ in range(9)]
@@ -668,14 +668,14 @@ class GUI:
         if self.grid_lock[xy[1]][xy[0]]:
             return
         
-        self.c_pu.popup(e, self.toggle_peer, self.clear_unit)
+        self.c_pu.popup(e, self.toggle_peer, self.clear_unit) # callback aa0
         
     def btn_3_event(self, e):
         xy = self.xy2grid(e.x, e.y)
         if self.grid_lock[xy[1]][xy[0]]:
             return
             
-        self.c_pu.popup(e, self.toggle_cand, self.clear_unit)
+        self.c_pu.popup(e, self.toggle_cand, self.clear_unit) # callback aa0
 
     # GUI Support Methods
     def update_grid(self):
@@ -800,13 +800,12 @@ class GUI:
 
     def xy2grid(self, x, y):
         """Given xy geometry coordinates, return the grid location.
-            - Returns (x, y)"""
+            - Returns (x, y)"""   
         xx = math.floor(x / self.block_x)
         yy = math.floor(y / self.block_y)
         
-        if debug:
-            print(f"GUI::xy2grid(): x{xx}y{yy}")
-        
+        if debug: print(f"GUI::xy2grid(): x{xx}y{yy}")
+            
         return (xx, yy)
     
     def grid2xy(self, x, y):
@@ -839,7 +838,7 @@ class GUI:
             for e in i:
                 self.grid_gui.delete(e)
             
-        self.root.after(3000, delete_notify) 
+        self.root.after(3000, delete_notify)
 
     def input_string(self):
         ips = tk.Toplevel(self.root)
@@ -969,16 +968,16 @@ Want to try a quick practice puzzle together, or learn pencil-mark tricks like n
         about_x = 250
         about_y = 330
         
-        about = tk.Toplevel(takefocus="true")
+        about = tk.Toplevel(self.root, takefocus="true")
+        about.attributes("-topmost", "false")
         about.bind("<Destroy>", self.operator)
-        # Hide first spawn point
+
         about.withdraw()
         about.update()
         about.resizable("false", "false")
         about.attributes("-toolwindow", True)
-        about.attributes("-topmost", True)
 
-        ### Center the about me on parent window
+        # Center the about me on parent window
         t = self.root.geometry().split("+")
         parent_x = int(t[0].split("x")[0])
         parent_y = int(t[0].split("x")[1])
@@ -1022,7 +1021,7 @@ Want to try a quick practice puzzle together, or learn pencil-mark tricks like n
         # Author Information
         author_lbl = tk.Label(about, text="Tom Smith", justify="left")
         author_lbl.pack()
-        author_lbl.bind("<Double-1>", self.neo)
+        if debug: author_lbl.bind("<Double-1>", self.neo)
         
         email_lbl = tk.Label(about, text="Thomas.Briggs.Smith@gmail.com", 
             justify="left")
