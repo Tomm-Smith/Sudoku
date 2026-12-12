@@ -351,8 +351,8 @@ class GUI:
         
         if debug: self.root.geometry("466x466+1998+350")
         
-        self.block_x = 50
-        self.block_y = 50
+        self.block_w = 50
+        self.block_h = 50
         
         # Vanilla list for reset
         self.vanilla_grid = [[0] * 9 for _ in range(9)]
@@ -556,7 +556,7 @@ class GUI:
         m = x
         
         for i in range(1, 9):
-            m += self.block_x
+            m += self.block_w
             
             # Peer dividors
             self.grid_gui.create_line(m, y, m, self.grid_height)
@@ -831,8 +831,69 @@ class GUI:
             
             Note:
              - If x,y are already grid coordinates, (0, 0) is defaulted."""   
-        xx = math.floor(x / self.block_x)
-        yy = math.floor(y / self.block_y)
+        # Exclude grid lines on x
+        if x > 50:
+            x -= 1
+        if x > 101:
+            x -= 1
+            
+        if x > 152:
+            x -= 1
+        if x > 153:
+            x -= 1
+        if x > 154:
+            x -= 1
+        
+        if x > 205:
+            x -= 1
+        if x > 256:
+            x -= 1
+            
+        if x > 307:
+            x -= 1
+        if x > 308:
+            x -= 1
+        if x > 309:
+            x -= 1
+            
+        if x > 360:
+            x -= 1
+        if x > 411:
+            x -= 1
+            
+        # Extend grid lines on y
+        if y > 50:
+            y -= 1
+        if y > 101:
+            y -= 1
+            
+        if y > 152:
+            y -= 1
+        if y > 153:
+            y -= 1
+        if y > 154:
+            y -= 1
+        
+        if y > 205:
+            y -= 1
+        if y > 256:
+            y -= 1
+            
+        if y > 307:
+            y -= 1
+        if y > 308:
+            y -= 1
+        if y > 309:
+            y -= 1
+            
+        if y > 360:
+            y -= 1
+        if y > 411:
+            y -= 1
+        
+        
+        xx = math.floor(x / self.block_w)
+        yy = math.floor(y / self.block_h)
         
         if debug: print(f"GUI::xy2grid(): x{xx}y{yy}")
             

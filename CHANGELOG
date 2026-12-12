@@ -4,14 +4,22 @@ Sudoku - A simple GUI Sudoku game/tool designed in core Python. The intent being
 to explore the mathematical harmony of Sudoku and matrix processing.
 
 
+## [0.3.1 BETA] - 2026-12-12
+
+### Changed
+
+- Simplified ./img/ structure
+- GUI::xy2grid(): preliminary conditional statement to offset xy coordinate for
+	purpose of considering the gridline gaps. Resolves [BUG #2].
+
 ## [0.3.0 BETA] - 2026-12-12
 
-## Added
+### Added
 
 - ./img/peer-<N>-blue.gif to provide needed UI images of peers in blue
 - GUI::peer_img_blk[] and GUI::peer_img_blu[] for image color selection
 
-## Changed
+### Changed
 
 - Introduced UI tag strategy for easier image control, including "peer-3x1" tag
 - Revised show/hide/toggle_peer() code to incorporate color selection
@@ -19,24 +27,24 @@ to explore the mathematical harmony of Sudoku and matrix processing.
 
 ## [0.2.3 BETA] - 2026-12-11
 
-## Changed
+### Changed
 
 - Pruned uneeded code from About Me to resolve [BUG #8] about me always ontop
 
 ## [0.2.1 BETA] - 2026-12-08
 
-## Changed
+### Changed
 
 - Revised list copy methods for grid reset SEE: GUI::__init__(), GUI::reset_grid()
 
 ## [0.2.0 BETA] - 2026-12-06
 
-## Added
+### Added
 
 - GUI::notify() - Functionality to display notifications to the UI and disappear
 	after defined time.
 
-## Changes
+### Changes
 
 - Housekeeping
 - Restructuring
@@ -232,6 +240,7 @@ to explore the mathematical harmony of Sudoku and matrix processing.
   and procedure.
 - GUI() class (gui.pyw): Basic GUI structure.
 
+[0.3.1 BETA]: 
 [0.3.0 BETA]: https://github.com/Tomm-Smith/Sudoku/commit/60fa2f594b4228d7ba6b39975afc8eca0d4842cc
 [0.2.3 BETA]: https://github.com/Tomm-Smith/Sudoku/commit/b7f489b1ce6334e64255c141f9ece35af0ec0b5d
 [0.2.1 BETA]: https://github.com/Tomm-Smith/Sudoku/commit/a55be8fca4068250aa7b8371ef8b001012ac4f3e
