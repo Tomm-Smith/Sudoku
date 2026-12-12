@@ -196,7 +196,7 @@ class GridSelect():
         
         self.x = math.floor(e.x / self.width)
         self.y = math.floor(e.y / (self.height - self.y_offset))
-        
+
         # Only allow one popup at a time / prevent ghost popups
         if self.wid != None:
             self.popup_destroy()
@@ -252,7 +252,7 @@ class GridSelect():
             if e.x < 24:
                 if self.e.num == 1:
                     # Trash callback aa0
-                    self.trash_callback(self.x, self.y, "peer")
+                    self.trash_callback(self.x, self.y, "peer") # callback aa0
                     self.popup_destroy()
                 elif self.e.num == 3:
                     self.trash_callback(self.x, self.y, "cand")
@@ -359,7 +359,7 @@ class GUI:
         self.vanilla_lock = [[False] * 9 for _ in range(9)]
         self.vanilla_cands = [[[]] * 9 for _ in range(9)]
         
-        # Functional list
+        # Functional list's
         self.grid = self.vanilla_grid[:]
         self.grid_lock = self.vanilla_lock[:]
         self.grid_cands = self.vanilla_cands[:]
@@ -373,10 +373,15 @@ class GUI:
                                   for _ in range(9)]
                                   for _ in range(9)]
                                   
-        self.peers = [[[None for _ in range(9)]
-                             for _ in range(9)]
-                             for _ in range(9)]
+        self.peers_blk = [[[None for _ in range(9)]
+                                 for _ in range(9)]
+                                 for _ in range(9)]
+                                 
+        self.peers_blu = [[[None for _ in range(9)]
+                                 for _ in range(9)]
+                                 for _ in range(9)]
         
+        # Candidate images
         self.cand_img = [None for i in range(9)]
         self.cand_img[0] = tk.PhotoImage(file="img/cand-1.gif")
         self.cand_img[1] = tk.PhotoImage(file="img/cand-2.gif")
@@ -388,16 +393,29 @@ class GUI:
         self.cand_img[7] = tk.PhotoImage(file="img/cand-8.gif")
         self.cand_img[8] = tk.PhotoImage(file="img/cand-9.gif")
         
-        self.peer_img = [None for i in range(9)]
-        self.peer_img[0] = tk.PhotoImage(file="img/peer-1.gif")
-        self.peer_img[1] = tk.PhotoImage(file="img/peer-2.gif")
-        self.peer_img[2] = tk.PhotoImage(file="img/peer-3.gif")
-        self.peer_img[3] = tk.PhotoImage(file="img/peer-4.gif")
-        self.peer_img[4] = tk.PhotoImage(file="img/peer-5.gif")
-        self.peer_img[5] = tk.PhotoImage(file="img/peer-6.gif")
-        self.peer_img[6] = tk.PhotoImage(file="img/peer-7.gif")
-        self.peer_img[7] = tk.PhotoImage(file="img/peer-8.gif")
-        self.peer_img[8] = tk.PhotoImage(file="img/peer-9.gif")
+        # Peer images black
+        self.peer_img_blk = [None for i in range(9)]
+        self.peer_img_blk[0] = tk.PhotoImage(file="img/peer-1.gif")
+        self.peer_img_blk[1] = tk.PhotoImage(file="img/peer-2.gif")
+        self.peer_img_blk[2] = tk.PhotoImage(file="img/peer-3.gif")
+        self.peer_img_blk[3] = tk.PhotoImage(file="img/peer-4.gif")
+        self.peer_img_blk[4] = tk.PhotoImage(file="img/peer-5.gif")
+        self.peer_img_blk[5] = tk.PhotoImage(file="img/peer-6.gif")
+        self.peer_img_blk[6] = tk.PhotoImage(file="img/peer-7.gif")
+        self.peer_img_blk[7] = tk.PhotoImage(file="img/peer-8.gif")
+        self.peer_img_blk[8] = tk.PhotoImage(file="img/peer-9.gif")
+        
+        # Peer images blue
+        self.peer_img_blu = [None for i in range(9)]
+        self.peer_img_blu[0] = tk.PhotoImage(file="img/peer-1-blue.gif")
+        self.peer_img_blu[1] = tk.PhotoImage(file="img/peer-2-blue.gif")
+        self.peer_img_blu[2] = tk.PhotoImage(file="img/peer-3-blue.gif")
+        self.peer_img_blu[3] = tk.PhotoImage(file="img/peer-4-blue.gif")
+        self.peer_img_blu[4] = tk.PhotoImage(file="img/peer-5-blue.gif")
+        self.peer_img_blu[5] = tk.PhotoImage(file="img/peer-6-blue.gif")
+        self.peer_img_blu[6] = tk.PhotoImage(file="img/peer-7-blue.gif")
+        self.peer_img_blu[7] = tk.PhotoImage(file="img/peer-8-blue.gif")
+        self.peer_img_blu[8] = tk.PhotoImage(file="img/peer-9-blue.gif")
 
         self.notify_close = tk.PhotoImage(file="img/notify-close.gif")
 
@@ -642,12 +660,22 @@ class GUI:
                     xx += 2
                 
                 for n in range(9):
-                    self.peers[y][x][n] = self.grid_gui.create_image( \
-                                               xx + (w / 2), \
-                                                yy + (h / 2), \
-                                               image=self.peer_img[n], \
-                                               state="hidden", \
-                                               tags="peers")
+                    self.peers_blk[y][x][n] = self.grid_gui.create_image(
+                                                xx + (w / 2),
+                                                yy + (h / 2),
+                                                image=self.peer_img_blk[n],
+                                                state="hidden",
+                                                tags=("peers", 
+                                                      "peers-blk",
+                                                      f"peer-{x}x{y}"))
+                    self.peers_blu[y][x][n] = self.grid_gui.create_image(
+                                                xx + (w / 2),
+                                                yy + (h / 2),
+                                                image=self.peer_img_blu[n],
+                                                state="hidden",
+                                                tags=("peers", 
+                                                      "peers-blu",
+                                                      f"peer-{x}x{y}"))
                 
                 xx += w + (xp * 2) + 1
             
@@ -693,12 +721,12 @@ class GUI:
             return True
         
         elif type == "peer":
-            self.hide_peer(x, y, cell=True)
+            self.hide_peer(x, y)
             return True
 
         for i in range(9):
             self.hide_cand(x, y, cell=True)
-        self.hide_peer(x, y, cell=True)
+        self.hide_peer(x, y)
         return True                    
 
     def clear_grid(self):
@@ -747,16 +775,16 @@ class GUI:
             self.grid_gui.itemconfig(self.candidates[xy[1]][xy[0]][n-1], 
                                      state="hidden")
 
-    def toggle_peer(self, x, y, n=None):
+    def toggle_peer(self, x, y, n):
         xy = self.xy2grid(x, y)
         x = xy[0]
         y = xy[1]
         
-        state = self.grid_gui.itemcget(self.peers[xy[1]][xy[0]][n-1], \
+        state = self.grid_gui.itemcget(self.peers_blu[xy[1]][xy[0]][n-1], \
                                 "state")
         
-        self.grid_gui.itemconfig(self.peers[y][x][self.grid[y][x] - 1],
-                                 state="hidden")        
+        self.grid_gui.itemconfig(self.peers_blu[y][x][self.grid[y][x] - 1],
+                                 state="hidden")
 
         if state == "normal":
             self.grid[y][x] = 0
@@ -766,41 +794,43 @@ class GUI:
             self.grid[y][x] = n
             state = "normal"
 
-        self.grid_gui.itemconfig(self.peers[y][x][n-1], 
+        self.grid_gui.itemconfig(self.peers_blu[y][x][n-1], 
                                 state=state)
 
-    def show_peer(self, x=None, y=None, n=None, disabled=False, all=False):
-        if all:
-            peer = "peers"
+    def show_peer(self, x, y, n=None):
+        # Define color by grid_lock
+        if self.grid_lock[y][x]:
+            peers = self.peers_blk
         else:
-            if n == None and self.grid[y][x] != 0:
-                peer = self.peers[y][x][self.grid[y][x] - 1]
-            elif n != None:
-                peer = self.peers[y][x][n-1]
-            else:
-                if debug: print("GUI:show_peer(): Possible unhandled exception")
-                return False
+            peers = self.peers_blu
+            
+        if n == None and self.grid[y][x] != 0:
+            peer = peers[y][x][self.grid[y][x] - 1]
+        elif n != None:
+            peer = peers[y][x][n-1]
+        else:
+            if debug: print("GUI:show_peer(): Unhandled exception")
+            return False
             
         self.grid_gui.itemconfig(peer, state="normal")
         
         return True
         
-    def hide_peer(self, x=None, y=None, n=None, cell=None, all=False):
+    def hide_peer(self, x=None, y=None, n=None, all=False):
         if all:
             self.grid_gui.itemconfig("peers", state="hidden")
-        
-        elif cell:
-            for i in self.peers[y][x]:
-                self.grid_gui.itemconfig(i, state="hidden")
-                
+ 
         else:
-            xy = self.xy2grid(x, y)
-            self.grid_gui.itemconfig(self.peers[xy[1]][xy[0]][n-1], 
+            #xy = self.xy2grid(x, y)
+            self.grid_gui.itemconfig(f"peer-{x}x{y}", 
                                      state="hidden")
 
     def xy2grid(self, x, y):
         """Given xy geometry coordinates, return the grid location.
-            - Returns (x, y)"""   
+            - Returns (x, y)
+            
+            Note:
+             - If x,y are already grid coordinates, (0, 0) is defaulted."""   
         xx = math.floor(x / self.block_x)
         yy = math.floor(y / self.block_y)
         
@@ -1021,7 +1051,7 @@ Want to try a quick practice puzzle together, or learn pencil-mark tricks like n
         # Author Information
         author_lbl = tk.Label(about, text="Tom Smith", justify="left")
         author_lbl.pack()
-        if debug: author_lbl.bind("<Double-1>", self.neo)
+        author_lbl.bind("<Double-1>", self.neo)
         
         email_lbl = tk.Label(about, text="Thomas.Briggs.Smith@gmail.com", 
             justify="left")
@@ -1054,6 +1084,11 @@ Want to try a quick practice puzzle together, or learn pencil-mark tricks like n
         #print("self.vanilla__cands")
             
         print("###---------------------------------------------------------------###")
+    
+    
+        for y in range(9):
+            for x in range(9):
+                self.show_peer()
     
     def cycle_grid(self, e=None, run=True):
         """
