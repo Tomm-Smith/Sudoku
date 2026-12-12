@@ -3,7 +3,66 @@
 Sudoku - A simple GUI Sudoku game/tool designed in core Python. The intent being
 to explore the mathematical harmony of Sudoku and matrix processing.
 
-## [0.1.8][DEV] - 2026-10-17
+
+## [0.3.0 BETA] - 2026-12-12
+
+## Added
+
+- ./img/peer-<N>-blue.gif to provide needed UI images of peers in blue
+- GUI::peer_img_blk[] and GUI::peer_img_blu[] for image color selection
+
+## Changed
+
+- Introduced UI tag strategy for easier image control, including "peer-3x1" tag
+- Revised show/hide/toggle_peer() code to incorporate color selection
+- sudoku-example.jpg to depict new functionality
+
+## [0.2.3 BETA] - 2026-12-11
+
+## Changed
+
+- Pruned uneeded code from About Me to resolve [BUG #8] about me always ontop
+
+## [0.2.1 BETA] - 2026-12-08
+
+## Changed
+
+- Revised list copy methods for grid reset SEE: GUI::__init__(), GUI::reset_grid()
+
+## [0.2.0 BETA] - 2026-12-06
+
+## Added
+
+- GUI::notify() - Functionality to display notifications to the UI and disappear
+	after defined time.
+
+## Changes
+
+- Housekeeping
+- Restructuring
+- General development
+
+## [0.1.8][BETA] - 2026-12-05
+
+### Added
+
+- Sudoku() class to handle all functional purposes of Sudoku grid processing
+	- is_valid()
+	- generate()
+	- fill_board()
+	- count_solutions()
+	- solve_sudoku()
+	- valid_peer()
+	- valid_row()
+
+- GridSelect() class for handling selectiong of peers/candidates on the UI grid
+	- popup()
+	- left_click()
+	- highlight_block()
+	- popup_destroy()
+
+- File > About Sudoku
+- File > About Me
 
 ### Changed
 
@@ -173,17 +232,21 @@ to explore the mathematical harmony of Sudoku and matrix processing.
   and procedure.
 - GUI() class (gui.pyw): Basic GUI structure.
 
-[0.1.8][DEV]: 
-[0.1.7][DEV]: d8a063560c4e94bf032799a5a9627c112547ac2d
-[0.1.6][DEV]: 4648740b165a098650c228c5d047f35e4ae0e0fa
-[0.1.5][DEV]: c7661f3f8f597435ed92b1335f9f3c61ff803954
-[0.1.4][DEV]: dec52f05a68b3aa73384ecdb38515c4773d3f2f0
-[0.1.3][DEV]: 923110ae6b30e6758c063c087d09a504ef8e0eed
-[0.1.2][DEV]: b6ecd55e03163fcb0e330cbc869366f096cdfbcc
-[0.1.1][DEV]: 6c1879faacb07cc2e6e833502c9e02ad7f35525b
-[0.1.0][DEV]: 7a0068ba1f0078ff5a8ff3559d67d8ad2e0e0713
-[0.0.5][DEV]: 46a72d2807a0f8d51faff9c3988649fe235e1ed4
-[0.0.4][DEV]: e278f220bacaf02079d6df8aca266290c67f7ae7
-[0.0.3][DEV]: 965783919ace19a0e4beabb380c57ac5bee2f228
-[0.0.2][DEV]: 90ac656edc602cf658a57151dfc7ee3e0f1d6b5c
-[0.0.1][DEV]: 8309c8bc22d9fe2fc3dd32e1c69d635d09d74250
+[0.3.0 BETA]: https://github.com/Tomm-Smith/Sudoku/commit/60fa2f594b4228d7ba6b39975afc8eca0d4842cc
+[0.2.3 BETA]: https://github.com/Tomm-Smith/Sudoku/commit/b7f489b1ce6334e64255c141f9ece35af0ec0b5d
+[0.2.1 BETA]: https://github.com/Tomm-Smith/Sudoku/commit/a55be8fca4068250aa7b8371ef8b001012ac4f3e
+[0.2.0 BETA]: https://github.com/Tomm-Smith/Sudoku/commit/81c71a5338f4050617483a42c6d37331b0ecafda
+[0.1.8][BETA]: https://github.com/Tomm-Smith/Sudoku/commit/a27f80cea7fccb68d496e53211c506cd8eddc919
+[0.1.7][DEV]: https://github.com/Tomm-Smith/Sudoku/commit/d8a063560c4e94bf032799a5a9627c112547ac2d
+[0.1.6][DEV]: https://github.com/Tomm-Smith/Sudoku/commit/4648740b165a098650c228c5d047f35e4ae0e0fa
+[0.1.5][DEV]: https://github.com/Tomm-Smith/Sudoku/commit/c7661f3f8f597435ed92b1335f9f3c61ff803954
+[0.1.4][DEV]: https://github.com/Tomm-Smith/Sudoku/commit/dec52f05a68b3aa73384ecdb38515c4773d3f2f0
+[0.1.3][DEV]: https://github.com/Tomm-Smith/Sudoku/commit/923110ae6b30e6758c063c087d09a504ef8e0eed
+[0.1.2][DEV]: https://github.com/Tomm-Smith/Sudoku/commit/b6ecd55e03163fcb0e330cbc869366f096cdfbcc
+[0.1.1][DEV]: https://github.com/Tomm-Smith/Sudoku/commit/6c1879faacb07cc2e6e833502c9e02ad7f35525b
+[0.1.0][DEV]: https://github.com/Tomm-Smith/Sudoku/commit/7a0068ba1f0078ff5a8ff3559d67d8ad2e0e0713
+[0.0.5][DEV]: https://github.com/Tomm-Smith/Sudoku/commit/46a72d2807a0f8d51faff9c3988649fe235e1ed4
+[0.0.4][DEV]: https://github.com/Tomm-Smith/Sudoku/commit/e278f220bacaf02079d6df8aca266290c67f7ae7
+[0.0.3][DEV]: https://github.com/Tomm-Smith/Sudoku/commit/965783919ace19a0e4beabb380c57ac5bee2f228
+[0.0.2][DEV]: https://github.com/Tomm-Smith/Sudoku/commit/90ac656edc602cf658a57151dfc7ee3e0f1d6b5c
+[0.0.1][DEV]: https://github.com/Tomm-Smith/Sudoku/commit/8309c8bc22d9fe2fc3dd32e1c69d635d09d74250
