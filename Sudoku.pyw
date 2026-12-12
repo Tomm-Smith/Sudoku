@@ -1061,7 +1061,7 @@ Beginner Steps & Tips
         
         about = tk.Toplevel(self.root, takefocus="true")
         about.attributes("-topmost", "false")
-        about.bind("<Destroy>", self.operator)
+        if debug: about.bind("<Destroy>", self.operator)
 
         about.withdraw()
         about.update()
@@ -1112,7 +1112,7 @@ Beginner Steps & Tips
         # Author Information
         author_lbl = tk.Label(about, text="Tom Smith", justify="left")
         author_lbl.pack()
-        author_lbl.bind("<Double-1>", self.neo)
+        if debug: author_lbl.bind("<Double-1>", self.neo)
         
         email_lbl = tk.Label(about, text="Thomas.Briggs.Smith@gmail.com", 
             justify="left")
@@ -1214,6 +1214,8 @@ Beginner Steps & Tips
         self.enter_matrix()
         
     def enter_matrix(self):
+        """A witty saying proves nothing.
+            - Voltaire"""
         self.hide_peer(all=True)
         
         for i in range(len(self.matrix)):
