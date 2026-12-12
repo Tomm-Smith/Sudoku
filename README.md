@@ -3,7 +3,7 @@ References:
  - https://github.com/othneildrew/Best-README-Template
 -->
 <a id="readme-top"></a>
-# Sudoku 0.1.8 [BETA]
+# Sudoku 0.3.0 [BETA]
 <p align="center">
   <img src="sudoku-example.jpg" alt="Sudoku GUI Example">
 </p>
@@ -25,7 +25,7 @@ Purpose:<br />
 ## :triangular_ruler: Plans
 
 - [ ] About Sudoku information needs a cleaner presentation [#7](https://github.com/Tomm-Smith/Sudoku/issues/7)
-- [ ] Fast-forward CHANGELOG [#6](https://github.com/Tomm-Smith/Sudoku/issues/6)
+- [x] Fast-forward CHANGELOG [#6](https://github.com/Tomm-Smith/Sudoku/issues/6)
 - [x] File > Verify: has no functionality [#6](https://github.com/Tomm-Smith/Sudoku/issues/5)
 - [x] solve() needs a notification UI for pass/fail scenarios [#4](https://github.com/Tomm-Smith/Sudoku/issues/4)
 - [ ] Daily Sudoku: File menu option to populate a daily sudoku board from various sites [#3](https://github.com/Tomm-Smith/Sudoku/issues/3)
