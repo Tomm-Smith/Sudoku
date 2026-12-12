@@ -1027,24 +1027,24 @@ class GUI:
     def about_sudoku(self):
         blob = """Sudoku is a logic-based number puzzle played on a 9×9 grid divided into nine 3×3 boxes, where you fill in the digits 1 through 9 without repeating any digit in a row, column, or box. Even though it uses numbers, it requires zero math—just pure deduction.
 
+
 How It Works
-Fill a 9×9 grid of 81 squares with the numbers 1 through 9 so every row, every column, and every 3×3 box contains each digit once with no repeats. No math is needed—it is purely a game of logic and elimination.
+\tFill a 9×9 grid of 81 squares with the numbers 1 through 9 so every row, every column, and every 3×3 box contains each digit once with no repeats. No math is needed—it is purely a game of logic and elimination.
+
 
 Core Rules
+\t• Rows and columns: Each of the 9 horizontal rows and 9 vertical columns must hold the numbers 1–9 once.
+\t• 3×3 boxes: The grid is split into nine 3×3 boxes marked by bold lines, and each box must also hold 1–9 once.
+\t• Starting clues: Puzzles start with some numbers already filled in; more starting numbers usually mean an easier puzzle, and a standard Sudoku has one unique solution.
+\t• No guessing: Use logic to rule out spots rather than guessing. 
 
-• Rows and columns: Each of the 9 horizontal rows and 9 vertical columns must hold the numbers 1–9 once.
-• 3×3 boxes: The grid is split into nine 3×3 boxes marked by bold lines, and each box must also hold 1–9 once.
-• Starting clues: Puzzles start with some numbers already filled in; more starting numbers usually mean an easier puzzle, and a standard Sudoku has one unique solution.
-• No guessing: Use logic to rule out spots rather than guessing. 
 
 Beginner Steps & Tips
-
-• Look for nearly full lines or boxes: Check rows, columns, or 3×3 boxes missing just one or two numbers, then place what is left.
-• Scan one number at a time: Pick a number (like 7) and scan rows and columns already holding a 7 to block out spots in nearby boxes.
-• Jot down pencil marks: Write small candidate numbers in empty squares when a few digits might fit, then cross them out as you place more numbers.
-• Switch spots when stuck: Move to another box or number if you hit a wall, and check out Sudoku.com's beginner rules guide or The New York Times' beginner solving guide for extra walkthroughs.
-Watch these video walkthroughs to see how scanning and elimination work on a real grid:
-Want to try a quick practice puzzle together, or learn pencil-mark tricks like naked pairs and Snyder notation?"""
+\t• Look for nearly full lines or boxes: Check rows, columns, or 3×3 boxes missing just one or two numbers, then place what is left.
+\t• Scan one number at a time: Pick a number (like 7) and scan rows and columns already holding a 7 to block out spots in nearby boxes.
+\t• Jot down pencil marks: Write small candidate numbers in empty squares when a few digits might fit, then cross them out as you place more numbers.
+\t• Switch spots when stuck: Move to another box or number if you hit a wall, and check out Sudoku.com's beginner rules guide or The New York Times' beginner solving guide for extra walkthroughs.
+"""
 
         self.about_sdku = tk.Toplevel(self.root)
         self.about_sdku.geometry(f"600x450+{self.grid_gui.winfo_rootx()}+{self.grid_gui.winfo_rooty()}")
@@ -1053,7 +1053,7 @@ Want to try a quick practice puzzle together, or learn pencil-mark tricks like n
         t_box = tk.Text(self.about_sdku, height=28)
         t_box.insert("0.0", blob)
         t_box.config(state="disabled")
-        t_box.pack()
+        t_box.pack(fill=tk.BOTH, expand=1)
         
     def about_me(self):
         about_x = 250

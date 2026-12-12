@@ -3,7 +3,7 @@ References:
  - https://github.com/othneildrew/Best-README-Template
 -->
 <a id="readme-top"></a>
-# Sudoku 0.3.1 [BETA]
+# Sudoku 0.3.2 [BETA]
 <p align="center">
   <img src="sudoku-example.jpg" alt="Sudoku GUI Example">
 </p>
@@ -23,14 +23,12 @@ Purpose:<br />
 <p align="right">(<a href="#readme-top">back to top</a>)</p>
 
 ## :triangular_ruler: Plans
-
-- [ ] About Sudoku information needs a cleaner presentation [#7](https://github.com/Tomm-Smith/Sudoku/issues/7)
-- [x] Fast-forward CHANGELOG [#6](https://github.com/Tomm-Smith/Sudoku/issues/6)
-- [x] File > Verify: has no functionality [#6](https://github.com/Tomm-Smith/Sudoku/issues/5)
-- [x] solve() needs a notification UI for pass/fail scenarios [#4](https://github.com/Tomm-Smith/Sudoku/issues/4)
-- [ ] Daily Sudoku: File menu option to populate a daily sudoku board from various sites [#3](https://github.com/Tomm-Smith/Sudoku/issues/3)
-- [x] Selecting candidates sometimes draws candidate on peer grids when clicked near the edge line [#2](https://github.com/Tomm-Smith/Sudoku/issues/2)
-- [x] Sudoku generate() and solve() has issue with grid_lock preventing proper GridSelect() functionality [#1](https://github.com/Tomm-Smith/Sudoku/issues/1)
+- [ ] Unit GridSelect() has sticky behavior for candidates popup [FEATURE #19](https://github.com/Tomm-Smith/Sudoku/issues/19)
+- [ ] Persistence in settings, UI behavior, and Grid [FEATURE #17](https://github.com/Tomm-Smith/Sudoku/issues/17)
+- [ ] Settings: File menu options to configure UI behavior [FEATURE #12](https://github.com/Tomm-Smith/Sudoku/issues/12)
+- [ ] Daily Sudoku: File menu option to load daily Sudoku puzzle from various websites [FEATURE #3](https://github.com/Tomm-Smith/Sudoku/issues/3)
+- [x] Fast-forward CHANGELOG [MAN #6](https://github.com/Tomm-Smith/Sudoku/issues/6)
+- [x] Notification UI element [BUG #9](https://github.com/Tomm-Smith/Sudoku/issues/9)
 
 ## :memo: License
 Sudoku resides under the free canopy of the GNU GPL v3. See [LICENSE](/LICENSE) for more information.

@@ -4,6 +4,13 @@ Sudoku - A simple GUI Sudoku game/tool designed in core Python. The intent being
 to explore the mathematical harmony of Sudoku and matrix processing.
 
 
+## [0.3.2 BETA] - 2026-12-12
+
+### Changed
+
+- Added some formating characters to GUI::about_sudoku() description
+- Refined how GUI::about_sudoku() .pack()'s to allow for window resizing
+
 ## [0.3.1 BETA] - 2026-12-12
 
 ### Changed
@@ -240,7 +247,8 @@ to explore the mathematical harmony of Sudoku and matrix processing.
   and procedure.
 - GUI() class (gui.pyw): Basic GUI structure.
 
-[0.3.1 BETA]: 
+[0.3.2 BETA]: 
+[0.3.1 BETA]: https://github.com/Tomm-Smith/Sudoku/commit/32e574fea96069ad3909dc12e404ca18cb740da1
 [0.3.0 BETA]: https://github.com/Tomm-Smith/Sudoku/commit/60fa2f594b4228d7ba6b39975afc8eca0d4842cc
 [0.2.3 BETA]: https://github.com/Tomm-Smith/Sudoku/commit/b7f489b1ce6334e64255c141f9ece35af0ec0b5d
 [0.2.1 BETA]: https://github.com/Tomm-Smith/Sudoku/commit/a55be8fca4068250aa7b8371ef8b001012ac4f3e
