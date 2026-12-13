@@ -187,7 +187,7 @@ class GridSelect():
         # Prevent ghost popups
         self.wid = None
 
-    def popup(self, e=None, callback=None, trash_callback=None):
+    def popup(self, e=None, callback=None, trash_callback=None, sticky=False):
         """
         Callback:
             - Calls with e.x, e.y, and selected number as arguments - aa0
@@ -202,6 +202,10 @@ class GridSelect():
             self.popup_destroy()
             
         self.selection = None
+        
+        self.sticky = sticky
+        if sticky:
+            self.sticky = True
         
         self.pu = tk.Canvas(self.grid, \
                             height=self.height, \
@@ -283,7 +287,8 @@ class GridSelect():
                 return
 
         self.selection = nums[y][x]
-        self.popup_destroy()
+        if not self.sticky:
+            self.popup_destroy()
 
         if self.callback != None: # Trash callback aa0
             if debug:
@@ -351,6 +356,11 @@ class GUI:
         
         if debug: self.root.geometry("466x466+1998+350")
         
+        # GUI settings
+        self.sticky_popup = tk.BooleanVar()
+        self.sticky_popup = False
+        
+        # Grid variables
         self.block_w = 50
         self.block_h = 50
         
@@ -457,12 +467,15 @@ class GUI:
             self.daily.add_command(label="daily-sudoku.com", command=None)
             self.menubar.add_cascade(label="Daily", menu=self.daily)
 
-        # Settings
-        if debug:
-            self.settings = tk.Menu(self.menubar, tearoff=0)
+        # Settings            
+        self.settings = tk.Menu(self.menubar, tearoff=0)
             
-            self.settings.add_command(label="Sticky Popup", command=None)
-
+        self.settings.add_checkbutton(label="Sticky Popup",
+                                      variable=self.sticky_popup,
+                                      onvalue=True,
+                                      offvalue=False,
+                                      command=self.sticky_toggle)
+        if debug:
             self.ls = tk.Menu(self.settings, tearoff=0)
             self.ls.add_command(label="1x", command=None)
             self.ls.add_command(label="2x", command=None)
@@ -471,7 +484,8 @@ class GUI:
             
             self.settings.add_command(label="Solve Loop", command=None)
             self.settings.add_command(label="Theme", command=None)
-            self.menubar.add_cascade(label="Settings", menu=self.settings)
+            
+        self.menubar.add_cascade(label="Settings", menu=self.settings)
         
         # About Me
         self.about = tk.Menu(self.menubar, tearoff=0)
@@ -702,8 +716,19 @@ class GUI:
         xy = self.xy2grid(e.x, e.y)
         if self.grid_lock[xy[1]][xy[0]]:
             return
+        
+        if self.sticky_popup: # callback aa0
+            self.c_pu.popup(e, self.toggle_cand, self.clear_unit, sticky=True)
+        else:
+            self.c_pu.popup(e, self.toggle_cand, self.clear_unit)
+
+    def sticky_toggle(self):
+        if self.sticky_popup:
+            self.sticky_popup = False
+        else:
+            self.sticky_popup = True
             
-        self.c_pu.popup(e, self.toggle_cand, self.clear_unit) # callback aa0
+        return True
 
     # GUI Support Methods
     def update_grid(self):

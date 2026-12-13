@@ -3,6 +3,14 @@
 Sudoku - A simple GUI Sudoku game/tool designed in core Python. 
 
 
+## [0.3.3 BETA] - 2026-12-12
+
+### Added
+
+- Settings menu options
+- Settings > "Sticky Popup"
+- GUI::sticky_toggle()
+
 ## [0.3.2 BETA] - 2026-12-12
 
 ### Changed
@@ -246,7 +254,8 @@ Sudoku - A simple GUI Sudoku game/tool designed in core Python.
   and procedure.
 - GUI() class (gui.pyw): Basic GUI structure.
 
-[0.3.2 BETA]: 
+[0.3.3 BETA]: 
+[0.3.2 BETA]: https://github.com/Tomm-Smith/Sudoku/commit/df0f950586ec147a1853625bb5eac08a42b36347
 [0.3.1 BETA]: https://github.com/Tomm-Smith/Sudoku/commit/32e574fea96069ad3909dc12e404ca18cb740da1
 [0.3.0 BETA]: https://github.com/Tomm-Smith/Sudoku/commit/60fa2f594b4228d7ba6b39975afc8eca0d4842cc
 [0.2.3 BETA]: https://github.com/Tomm-Smith/Sudoku/commit/b7f489b1ce6334e64255c141f9ece35af0ec0b5d
