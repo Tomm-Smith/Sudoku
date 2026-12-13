@@ -6,7 +6,7 @@ import math
 import random
 from copy import deepcopy
 
-debug = 0
+debug = 1
 if debug:
     import random
     import time
@@ -498,12 +498,12 @@ class GUI:
         if debug:
             self.debug = tk.Menu(self.menubar, tearoff=0)
             self.debug.add_command(label="debug_()", command=self.debug_)
+            self.debug.add_command(label="print_matrix()", 
+                command=self.print_matrix)
             self.debug.add_command(label="update_grid()", 
                 command=self.update_grid)
-            self.debug.add_command(label="cycle_grid()",
-                command=lambda : self.cycle_grid(True))
-            self.debug.add_command(label="cheat_grid()", 
-                command=self.cheat_grid)
+            self.debug.add_command(label="reset_grid()", 
+                command=self.reset_grid)
             self.debug.add_separator()
             self.debug.add_command(label="Clear Grid",
                 command=self.clear_grid)
@@ -1044,9 +1044,6 @@ class GUI:
     def reset_grid(self):
         self.grid = self.vanilla_grid[:]
         self.grid_lock = deepcopy(self.vanilla_lock)
-        if debug:
-            print(f"GUI:reset_grid(): self.grid: {self.grid}")
-            print(f"GUI:reset_grid(): self.grid_lock: {self.grid_lock}")
     
     # About Methods      
     def about_sudoku(self):
@@ -1154,60 +1151,92 @@ Beginner Steps & Tips
     def debug_(self):
         #print(self.root.geometry())
         #print(f"grid: {self.grid}")
-        
-        print("self.grid:")
-        for y in range(9):
-            for x in range(9):
-               print(f"{x}{y}:{self.grid[y][x]} | ", end="")
-            print()
-     
-        print("self.grid_lock")
-        for y in range(9):
-            for x in range(9):
-                print(f"{x}{y} {self.grid_lock[y][x]} | ", end="")
-            print()
-        
         #print("self.vanilla__cands")
+        #print("###---------------------------------------------------------------###")
+        
+        
+        None 
+        
+    def print_matrix(self):
+        print("  self.grid:", end="")
+        print(f"{' ' * 22}", end="")
+        print("self.grid_lock")
+        
+        # grid index at top
+        print("    ", end="")
+        for i in range(9):
+            if i == 3:
+                print("  ", end="")
+            elif i == 6:
+                print("  ", end="")
+            print(f"{i} ", end="")
+        
+        print("          ", end="")
+        
+        for i in range(9):
+            if i == 3:
+                print("  ", end="")
+            elif i == 6:
+                print("  ", end="")
+            print(f"{i} ", end="")
+        print()
+        print("  +-------+-------+-------+", end="")
+        print("       +-------+-------+-------+")
+        
+        # Print grids
+        for y in range(len(self.grid)):
+            print(f"{y} | ", end="")
             
-        print("###---------------------------------------------------------------###")
-    
-    
-        for y in range(9):
-            for x in range(9):
-                self.show_peer()
-    
-    def cycle_grid(self, e=None, run=True):
-        """
-        #BUG: When update() is running and the window is moved, it SOMETIMES
-            moves back to the original position.
-        TODO: Make this method exitable by user input.
-         - Is this method still needed or legacy?
-        """
-        self.root.bind("<Escape>", lambda e : self.cycle_grid(run=False))
-        #self.root.bind("<Button-1>", lambda e : self.update_grid(run=False))
-        #self.root.bind("<Button-3>", lambda e : self.update_grid(run=False))
-        self.hide_cand(all=True)
-        self.hide_peer(all=True)
+            # self.grid
+            for x in range(len(self.grid[y])):
+                print(f"{self.grid[y][x]} ", end="")
+                
+                if x == 2 or x == 5:
+                    print("| ", end="")
+                
+                if x == 8:
+                    print("|", end="")
+            
+            # self.grid_lock
+            print(f"   {y}   | ", end="")
+            for x in range(len(self.grid_lock)):
+                if self.grid_lock[y][x]:
+                    print("1 ", end="")
+                else:
+                    print("0 ", end="")
+                
+                if x == 2 or x == 5:
+                    print("| ", end="")
+                
+                if x == 8:
+                    print(f"| {y}")
+                
+            if y == 2 or y == 5:
+                print("  +-------+-------+-------+", end="")
+                print("       +-------+-------+-------+")
+                
+        print("  +-------+-------+-------+", end="")
+        print("       +-------+-------+-------+")
         
-        if not run:
-            self.root.after_cancel(self.ugid)
-            self.root.unbind("<Escape>")
-            #self.__events__()
-            return
+        # grid index at bottom
+        print("    ", end="")
+        for i in range(9):
+            if i == 3:
+                print("  ", end="")
+            elif i == 6:
+                print("  ", end="")
+            print(f"{i} ", end="")
         
-        for y in range(9):
-            for x in range(9):
-                #print(f"peers[{y}][{x}][{random.randint(0, 8)}]")
-                self.grid_gui.itemconfig(self.peers[y][x][random.randint(0, 8)],
-                                         state="normal")
+        print("          ", end="")
         
-        self.root.update()
-        self.ugid = self.root.after(75, self.cycle_grid)
-    
-    def cheat_grid(self):
-        self.grid = self.solution[:]
-        self.update_grid()
-        if debug: print(f"GUI::cheat_grid(): sudoku.solve: {self.sudoku.solve()}")
+        for i in range(9):
+            if i == 3:
+                print("  ", end="")
+            elif i == 6:
+                print("  ", end="")
+            print(f"{i} ", end="")
+        print()
+        print()
     
     def show_peers_dbg(self):
         l = [1, 2, 3, 4, 5, 6, 7, 8, 9]
