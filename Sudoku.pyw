@@ -370,9 +370,9 @@ class GUI:
         self.vanilla_cands = [[[]] * 9 for _ in range(9)]
         
         # Functional list's
-        self.grid = self.vanilla_grid[:]
-        self.grid_lock = self.vanilla_lock[:]
-        self.grid_cands = self.vanilla_cands[:]
+        self.grid = deepcopy(self.vanilla_grid)
+        self.grid_lock = deepcopy(self.vanilla_lock)
+        self.grid_cands = deepcopy(self.vanilla_cands)
         
         self.update_loop = False
         
@@ -505,15 +505,15 @@ class GUI:
             self.debug.add_command(label="reset_grid()", 
                 command=self.reset_grid)
             self.debug.add_separator()
-            self.debug.add_command(label="Clear Grid",
+            self.debug.add_command(label="clear_grid()",
                 command=self.clear_grid)
-            self.debug.add_command(label="Show Cands",
+            self.debug.add_command(label="show_cand(all)",
                 command=lambda : self.show_cand(all=True))
-            self.debug.add_command(label="Hide Cands",
+            self.debug.add_command(label="hide_cand(all)",
                 command=lambda : self.hide_cand(all=True))
-            self.debug.add_command(label="Show Peers",
+            self.debug.add_command(label="show_peers_dbg()",
                 command=self.show_peers_dbg)
-            self.debug.add_command(label="Hide Peers",
+            self.debug.add_command(label="hide_peer(all)",
                 command=lambda : self.hide_peer(all=True))
             self.debug.add_separator()
             self.debug.add_command(label="neo()",
@@ -1006,8 +1006,9 @@ class GUI:
     # Sudoku Methods
     def generate(self, e=None):
         self.reset_grid()
-        self.sudoku.clear_grid()
+        #self.sudoku.clear_grid()
         self.solution = self.sudoku.generate()
+        print(self.solution)
         
         for y in range(9):
             for x in range(9):
@@ -1042,8 +1043,13 @@ class GUI:
         self.update_grid()
    
     def reset_grid(self):
-        self.grid = self.vanilla_grid[:]
-        self.grid_lock = deepcopy(self.vanilla_lock)
+        for y in range(9):
+            for x in range(9):
+                self.grid[y][x] = 0
+                self.grid_lock[y][x] = False
+                
+        return True
+        
     
     # About Methods      
     def about_sudoku(self):
@@ -1154,7 +1160,10 @@ Beginner Steps & Tips
         #print("self.vanilla__cands")
         #print("###---------------------------------------------------------------###")
         
-        
+        print(f"self.vanilla_grid: {self.vanilla_grid}")
+        print(f"self.vanilla_lock: {self.vanilla_lock}")
+        self.grid[0][0] = 9
+        self.grid_lock[0][0] = True
         None 
         
     def print_matrix(self):
