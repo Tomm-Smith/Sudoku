@@ -6,7 +6,7 @@ import math
 import random
 from copy import deepcopy
 
-debug = 1
+debug = 0
 if debug:
     import random
     import time
@@ -290,7 +290,7 @@ class GridSelect():
         if not self.sticky:
             self.popup_destroy()
 
-        if self.callback != None: # Trash callback aa0
+        if self.callback != None: # callback aa0
             if debug:
                 print("GridSelect::click_event(): callback != None")
                 print(f"CuPop:click_event(): x{x}y{y} e.x{e.x}e.y{e.y}")
@@ -836,7 +836,7 @@ class GUI:
         else:
             if debug: print("GUI:show_peer(): Unhandled exception")
             return False
-            
+        
         self.grid_gui.itemconfig(peer, state="normal")
         
         return True
@@ -844,9 +844,10 @@ class GUI:
     def hide_peer(self, x=None, y=None, n=None, all=False):
         if all:
             self.grid_gui.itemconfig("peers", state="hidden")
- 
+            
         else:
             #xy = self.xy2grid(x, y)
+            self.grid[y][x] = 0
             self.grid_gui.itemconfig(f"peer-{x}x{y}", 
                                      state="hidden")
 
@@ -1160,10 +1161,6 @@ Beginner Steps & Tips
         #print("self.vanilla__cands")
         #print("###---------------------------------------------------------------###")
         
-        print(f"self.vanilla_grid: {self.vanilla_grid}")
-        print(f"self.vanilla_lock: {self.vanilla_lock}")
-        self.grid[0][0] = 9
-        self.grid_lock[0][0] = True
         None 
         
     def print_matrix(self):
