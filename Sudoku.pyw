@@ -4,7 +4,7 @@ import tkinter as tk
 from PIL import Image, ImageTk
 import math
 import random
-from copy import deepcopy
+import webbrowser
 
 debug = 0
 if debug:
@@ -370,9 +370,9 @@ class GUI:
         self.vanilla_cands = [[[]] * 9 for _ in range(9)]
         
         # Functional list's
-        self.grid = deepcopy(self.vanilla_grid)
-        self.grid_lock = deepcopy(self.vanilla_lock)
-        self.grid_cands = deepcopy(self.vanilla_cands)
+        self.grid = self.vanilla_grid
+        self.grid_lock = self.vanilla_lock
+        self.grid_cands = self.vanilla_cands
         
         self.update_loop = False
         
@@ -458,7 +458,7 @@ class GUI:
         if debug:
             self.daily = tk.Menu(self.menubar, tearoff=0)
             self.daily.add_command(label="New York Times", command=None)
-            self.daily.add_command(label="USA Today", command=None)
+            #self.daily.add_command(label="USA Today", command=None)
             self.daily.add_command(label="Washington Post", command=None)
             self.daily.add_command(label="AARP", command=None)
             self.daily.add_command(label="Sudoku.com", command=None)
