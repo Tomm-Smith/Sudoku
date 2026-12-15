@@ -1051,7 +1051,6 @@ class GUI:
                 
         return True
         
-    
     # About Methods      
     def about_sudoku(self):
         blob = """Sudoku is a logic-based number puzzle played on a 9×9 grid divided into nine 3×3 boxes, where you fill in the digits 1 through 9 without repeating any digit in a row, column, or box. Even though it uses numbers, it requires zero math—just pure deduction.
@@ -1131,7 +1130,7 @@ Beginner Steps & Tips
         desc_lbl = tk.Label(about, text="Simple... Sudoku.")
         desc_lbl.pack()
         
-        subver_lbl = tk.Label(about, text="0.12.4")
+        subver_lbl = tk.Label(about, text="0.3.3")
         subver_lbl.pack()
         
         # Line Break
