@@ -199,13 +199,11 @@ class GridSelect():
 
         # Only allow one popup at a time / prevent ghost popups
         if self.wid != None:
-            self.popup_destroy()
+            self.destroy()
             
         self.selection = None
         
         self.sticky = sticky
-        if sticky:
-            self.sticky = True
         
         self.pu = tk.Canvas(self.grid, \
                             height=self.height, \
@@ -216,7 +214,7 @@ class GridSelect():
         self.pu.bind("<Button-1>", self.click_event)
         #self.pu.bind("<Button-3>", self.click_event)
         self.pu.bind("<Motion>", self.highlight_block)
-        self.pu.bind("<Escape>", self.popup_destroy)
+        self.pu.bind("<Escape>", self.destroy)
         
         # y+15 for accessories, +23 to comfortably offset center
         x = e.x + 23
@@ -251,22 +249,27 @@ class GridSelect():
         nums = [[1,2,3],[4,5,6],[7,8,9]]
         x,y = 0,0
 
+        # Accessary menu
         if e.y < 15:
             # Delete button
             if e.x < 24:
+                # <Button-1> Peers
                 if self.e.num == 1:
                     # Trash callback aa0
-                    self.trash_callback(self.x, self.y, "peer") # callback aa0
-                    self.popup_destroy()
+                    self.trash_callback(self.x, self.y, "cell") # callback aa0
+                    self.destroy()
+                    return 
+                # <Button-3> Candidates
                 elif self.e.num == 3:
-                    self.trash_callback(self.x, self.y, "cand")
-                    self.popup_destroy()
-
+                    self.trash_callback(self.x, self.y, "cell")
+                    self.destroy()
+                    return 
             # Close button
             else:
-                self.popup_destroy()
+                self.destroy()
                 return
-            
+        
+        # Grid number menu
         else:
             if e.x < 16:
                 x = 0
@@ -288,7 +291,7 @@ class GridSelect():
 
         self.selection = nums[y][x]
         if not self.sticky:
-            self.popup_destroy()
+            self.destroy()
 
         if self.callback != None: # callback aa0
             if debug:
@@ -338,7 +341,7 @@ class GridSelect():
                                 fill="red", tags="highlight")
         self.pu.tag_raise(self.pu_img)
    
-    def popup_destroy(self, e=None):
+    def destroy(self, e=None):
         """Destroy popup"""
         self.pu.delete(self.pu_img)
         self.pu.destroy()
@@ -563,7 +566,7 @@ class GUI:
                               height=self.grid_height,
                               bd=0, highlightthickness=0)
         self.grid_bd.create_window(2, 2, anchor="nw", window=self.grid_gui)
-        self.c_pu = GridSelect(self.grid_gui)
+        self.grid_select = GridSelect(self.grid_gui)
         
         x = 0
         y = 0
@@ -622,7 +625,8 @@ class GUI:
                                                        yy + (12 / 2),
                                                        image=self.cand_img[step],
                                                        state="hidden",
-                                                       tags="candidates")
+                                                       tags=("candidates",
+                                                             f"candidates-{xi}x{yi}"))
                         step += 1
                         # 1/2 img width + 5px padding for spacing
                         xx += 15
@@ -710,24 +714,26 @@ class GUI:
         if self.grid_lock[xy[1]][xy[0]]:
             return
         
-        self.c_pu.popup(e, self.toggle_peer, self.clear_unit) # callback aa0
+        self.grid_select.popup(e, self.toggle_peer, self.hide_peer) # callback aa0
         
     def btn_3_event(self, e):
         xy = self.xy2grid(e.x, e.y)
         if self.grid_lock[xy[1]][xy[0]]:
             return
-        
+            
         if self.sticky_popup: # callback aa0
-            self.c_pu.popup(e, self.toggle_cand, self.clear_unit, sticky=True)
+            self.grid_select.popup(e, self.toggle_cand, self.hide_cand, sticky=True)
         else:
-            self.c_pu.popup(e, self.toggle_cand, self.clear_unit)
+            self.grid_select.popup(e, self.toggle_cand, self.hide_cand)
 
     def sticky_toggle(self):
         if self.sticky_popup:
             self.sticky_popup = False
+            
         else:
             self.sticky_popup = True
-            
+        
+        self.grid_select.destroy()    
         return True
 
     # GUI Support Methods
@@ -757,8 +763,8 @@ class GUI:
     def clear_grid(self):
         """Clear grid of candidates and peers"""
         self.update_loop = False
-        self.hide_cand(all=True)
-        self.hide_peer(all=True)
+        self.hide_cand(n="all")
+        self.hide_peer(n="all")
 
     def toggle_cand(self, x, y, n=None):
         xy = self.xy2grid(x, y)
@@ -787,19 +793,19 @@ class GUI:
             self.grid_gui.itemconfig(self.candidates[xy[1]][xy[0]][n-1], 
                                      state="normal")
         
-    def hide_cand(self, x=None, y=None, n=None, cell=False, all=False):
-        if all:
+    def hide_cand(self, x=None, y=None, n=None):
+        if n == "all":
             self.grid_gui.itemconfig("candidates", state="hidden")
         
-        elif cell:
-            for i in self.candidates[y][x]:
-                self.grid_gui.itemconfig(i, state="hidden")
+        elif n == "cell":
+            self.grid_gui.itemconfig(f"candidates-{x}x{y}", state="hidden")
                 
-        else:
-            xy = self.xy2grid(x, y)
-            self.grid_gui.itemconfig(self.candidates[xy[1]][xy[0]][n-1], 
+        elif is_integar(n):
+            self.grid_gui.itemconfig(self.candidates[y][x][n-1], 
                                      state="hidden")
-
+        else:
+            print(f"GUI::hide_cand(): invalid input x:{x} y:{y} n:{n}")
+            
     def toggle_peer(self, x, y, n):
         xy = self.xy2grid(x, y)
         x = xy[0]
@@ -841,12 +847,13 @@ class GUI:
         
         return True
         
-    def hide_peer(self, x=None, y=None, n=None, all=False):
-        if all:
+    def hide_peer(self, x=None, y=None, n=None):
+        if n == "all":
             self.grid_gui.itemconfig("peers", state="hidden")
-            
+        elif n == "cell":
+            self.grid_gui.itemconfig(f"peer-{x}x{y}", state="hidden")
         else:
-            #xy = self.xy2grid(x, y)
+            xy = self.xy2grid(x, y)
             self.grid[y][x] = 0
             self.grid_gui.itemconfig(f"peer-{x}x{y}", 
                                      state="hidden")
