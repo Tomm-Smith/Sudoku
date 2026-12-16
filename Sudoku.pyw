@@ -958,20 +958,136 @@ class GUI:
         self.root.after(3000, delete_notify)
 
     def input_string(self):
+        """TopLevel() to provide Input String functionality"""
         ips = tk.Toplevel(self.root)
+        ips.wm_resizable(width=False, height=False)
 
-        g_str = "450x25"
         x = self.root.winfo_x()
         y = self.root.winfo_y()
-        ips.geometry(f"{g_str}+{x + 10}+{y + 60}")
+        ips.geometry(f"406x182+{x + 10}+{y + 93}")
+        
+        """File Menu
+        """
+        def arto_inkala():
+            """ Arto Inkala Sudoku"""
+            self.draw_string("800000000003600000070090200050007000000045700000100030001000068008500010090000400")
+            ips.destroy()
+            
+        def al_escargo():
+            """Al Escargo Sudoku"""
+            self.draw_string("100007090030020008009600500005300900010080002600004000300000010040000007007000300")
+            ips.destroy()
+            
+        def howard_gardens():
+            """Howard Gardens Sudoku"""
+            None        
+            
+        file = tk.Menu(ips)
 
-        input = tk.Entry(ips, width=67)
+        fm = tk.Menu(file, tearoff=0)
+        fm.add_command(label="Arto Inkala", command=arto_inkala)
+        fm.add_command(label="Al Escargot", command=al_escargo)
+        fm.add_command(label="Howard Garns - Number Place", 
+            command=howard_gardens)
+        file.add_cascade(label="Famous", menu=fm)
+        
+        ips.config(menu=file)
+
+        """Text Area
+        """
+        input = tk.Text(ips, width=50, height=11, undo=True, maxundo=40)
         input.grid(row=0, column=0)
         input.focus()
         
+        def right_click(e):
+            # TODO: Move cursor to insert at xy of right click event
+            def copy():
+                self.root.clipboard_clear()
+                self.root.clipboard_append(input.selection_get())
+                
+            def paste():
+                # Clear selection
+                try:
+                    input.delete(tk.SEL_FIRST, tk.SEL_LAST)
+                except tk.TclError:
+                    if debug: print(f"GUI::input_string(): nothing selected")
+                
+                # Insert
+                input.insert(tk.INSERT, self.root.clipboard_get())
+                input.edit_separator()
+                
+            def clear():
+                # Clear selection
+                try:
+                    input.delete(tk.SEL_FIRST, tk.SEL_LAST)
+                # Clear Text()
+                except tk.TclError:
+                    input.delete("0.0", tk.END)
+                    
+                input.edit_separator()
+                
+            menu = tk.Menu(ips, tearoff=0)
+            menu.add_command(label="Copy", command=copy)
+            menu.add_command(label="Paste", command=paste)
+            menu.add_separator()
+            menu.add_command(label="Clear", command=clear)
+            
+            menu.post(e.x_root, e.y_root)
+            
+        ips.bind("<Button-3>", right_click)
+
+        """OK Button
+        """
+        def btn_event(e=None):
+            inp = input.get("0.0", tk.END)
+            if len(inp) < 81:
+                # Spaces required due to scope of function in parent method
+                self.notify("         String length < 81 ")
+                
+            ret = self.draw_string(inp)
+            
+            # Do nothing until input is entered
+            if not ret:
+                return
+            else:
+                ips.destroy()
+            
         ok = tk.Button(ips, text="Ok", width=5, height=1, 
-                       command=lambda : self.draw_string(input.get()))
-        ok.grid(row=0, column=1)
+                       command=btn_event)
+        ok.grid(row=0, column=0, sticky="SE")
+     
+    def draw_string(self, string):
+        """Draw input string on grid
+        
+        TODO: Decide on the best behavior for hard numbers.."""
+        if len(string) <= 1:
+            return False
+            
+        # Clean string and cast to int
+        c_str = ""
+        for c in string:
+            try:
+                int(c)
+            except ValueError:
+                continue
+            else:
+                c_str += c
+        string = str(c_str)
+
+        # Draw string
+        self.clear_grid()
+        self.reset_grid()
+        step = 0
+
+        for y in range(9):
+            for x in range(9):
+                self.grid[y][x] = int(string[step:step+1])
+                step += 1
+   
+                if self.grid[y][x] != 0:
+                    self.show_peer(x, y, self.grid[y][x])
+
+        return True
         
     def output_string(self):
         g_str = ""
@@ -985,34 +1101,21 @@ class GUI:
         
         self.notify("Copied grid.")
         
-        return True
-        
-    def draw_string(self, string):
-        """Take an input string and populate the grid.
-        
-        TODO: validate input and accept 0's, periods, etc."""
-        self.clear_grid()
-        step = 0
-        if debug: print(f"grid:{self.grid}")
-        for y in range(9):
-            for x in range(9):
-                self.grid[y][x] = int(string[step:step+1])
-                step += 1
-   
-                if self.grid[y][x] != 0:
-                    self.show_peer(x, y, self.grid[y][x])
-                    
-        if debug: print(f"grid: {self.grid}")   
+        return True 
         
     # Sudoku Methods
-    def generate(self, e=None):
+    def generate(self, e=None, string=None):
         self.reset_grid()
-        #self.sudoku.clear_grid()
         self.solution = self.sudoku.generate()
         print(self.solution)
         
+        if string != None:
+            for c in string:
+                self.grid()
+        
         for y in range(9):
             for x in range(9):
+                
                 if self.grid[y][x] != 0:
                     self.grid_lock[y][x] = True
         
