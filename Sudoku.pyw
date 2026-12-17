@@ -1145,6 +1145,10 @@ class GUI:
         return True
         
     def solve(self):
+        if not self.is_full():
+            self.notify("Impartial grid.")
+            return False
+            
         r = self.sudoku.solve()
         
         # True
@@ -1155,7 +1159,21 @@ class GUI:
             self.notify("Solved: False")
             
         self.update_grid()
-   
+
+    def is_full(self):
+        """Check if grid is full. Boolean."""
+        peer_cnt = 0
+        
+        for y in range(9):
+            for x in range(9):
+                if self.grid[y][x] != 0:
+                    peer_cnt += 1
+                
+        if peer_cnt < 81:
+            return False
+        
+        return True
+     
     def reset_grid(self):
         for y in range(9):
             for x in range(9):
@@ -1224,7 +1242,7 @@ Beginner Steps & Tips
         # Show About
         about.deiconify()
         
-        image = Image.open("newspaper-sudoku.jpg")
+        image = Image.open("./img/newspaper-sudoku.jpg")
         image.thumbnail((200, 200))
         photo = ImageTk.PhotoImage(image)
         
