@@ -188,9 +188,12 @@ class GridSelect():
         self.wid = None
 
     def popup(self, e=None, callback=None, trash_callback=None, sticky=False):
-        """
-        Callback:
-            - Calls with e.x, e.y, and selected number as arguments - aa0
+        """Draw the popup
+        
+        Callbacks:
+            - Calls with e.x, e.y, and <Click-Event> as arguments  - ID: aa0
+            - callback - Grid selection event
+            - trash_callback - Trash button event
         """
         self.e = e
         
@@ -202,7 +205,6 @@ class GridSelect():
             self.destroy()
             
         self.selection = None
-        
         self.sticky = sticky
         
         self.pu = tk.Canvas(self.grid, \
@@ -212,7 +214,6 @@ class GridSelect():
                             bd=0, highlightthickness=0)
                             
         self.pu.bind("<Button-1>", self.click_event)
-        #self.pu.bind("<Button-3>", self.click_event)
         self.pu.bind("<Motion>", self.highlight_block)
         self.pu.bind("<Escape>", self.destroy)
         
@@ -221,9 +222,6 @@ class GridSelect():
         y = e.y + 15
         
         # Prevent East-South side fall off canvas
-        # BUG: This is believed to be causing the selection to draw the wrong
-        #   unit on click event. If clicked on the edge of a unit, the coords
-        #   end up on the cell under the cursor.
         root_w = self.grid.winfo_width()
         root_h = self.grid.winfo_height()
         if (e.x + self.width) > root_w:
@@ -255,15 +253,15 @@ class GridSelect():
             if e.x < 24:
                 # <Button-1> Peers
                 if self.e.num == 1:
-                    # Trash callback aa0
                     self.trash_callback(self.x, self.y, "cell") # callback aa0
                     self.destroy()
                     return 
                 # <Button-3> Candidates
                 elif self.e.num == 3:
-                    self.trash_callback(self.x, self.y, "cell")
+                    self.trash_callback(self.x, self.y, "cell") # callback aa0
                     self.destroy()
-                    return 
+                    return
+                    
             # Close button
             else:
                 self.destroy()
@@ -297,15 +295,13 @@ class GridSelect():
             if debug:
                 print("GridSelect::click_event(): callback != None")
                 print(f"CuPop:click_event(): x{x}y{y} e.x{e.x}e.y{e.y}")
-            self.callback(self.e.x, self.e.y, nums[y][x])
+            self.callback(self.e.x, self.e.y, nums[y][x]) # aa0
             
         return True
         
     def highlight_block(self, e):
-        """Highlight the active cell the cursor is currently over."""
+        """Highlight the active cell cursor is currently over."""
         self.pu.delete("highlight")
-        
-        if debug: print(f"hglght_block(): x{e.x} y{e.y}")
         
         if e.y < 15:
             if e.x < 24:
@@ -343,11 +339,13 @@ class GridSelect():
    
     def destroy(self, e=None):
         """Destroy popup"""
-        self.pu.delete(self.pu_img)
         try:
+            self.pu.delete(self.pu_img)
             self.pu.destroy()
         except AttributeError:
-            print("GridSelect::destroy(): Unhandled exception")
+            print("GridSelect::destroy(): post deconstruct - object deleted")
+        except tk.TclError:
+            print("GridSelect::destroy(): post deconstruct - object deleted")
         self.wid = None
 
 class GUI:
@@ -506,22 +504,24 @@ class GUI:
             self.debug.add_command(label="debug_()", command=self.debug_)
             self.debug.add_command(label="print_matrix()", 
                 command=self.print_matrix)
+            self.debug.add_separator()
             self.debug.add_command(label="update_grid()", 
                 command=self.update_grid)
+            self.debug.add_command(label="clear_grid()",
+                command=self.clear_grid)
             self.debug.add_command(label="reset_grid()", 
                 command=self.reset_grid)
             self.debug.add_separator()
-            self.debug.add_command(label="clear_grid()",
-                command=self.clear_grid)
-            self.debug.add_command(label="show_cand(all)",
+            self.debug.add_command(label="show_cand()",
                 command=lambda : self.show_cand(all=True))
-            self.debug.add_command(label="hide_cand(all)",
-                command=lambda : self.hide_cand(all=True))
-            self.debug.add_command(label="show_peers_dbg()",
-                command=self.show_peers_dbg)
-            self.debug.add_command(label="hide_peer(all)",
-                command=lambda : self.hide_peer(all=True))
+            self.debug.add_command(label="hide_cand()",
+                command=lambda : self.hide_cand(n="all"))
+            self.debug.add_command(label="_show_peers()",
+                command=self._show_peers)
+            self.debug.add_command(label="hide_peer()",
+                command=lambda : self.hide_peer(n="all"))
             self.debug.add_separator()
+            self.debug.add_command(label="_solve()", command=self._solve)
             self.debug.add_command(label="neo()",
                 command=self.neo)
             self.debug.add_command(label="operator()",
@@ -537,8 +537,8 @@ class GUI:
         self.__events__()
         
     def __draw_grid__(self):
-        """Draw grid
-            9x9, 1px peer separator, 3px unit separator"""
+        """Draw grid.
+            - 9x9, 1px peer separator, 3px unit separator"""
         self.grid_bd = tk.Canvas(self.root, width=self.grid_width + 4,
                                  height=self.grid_height + 4,
                                  bd=0, highlightthickness=0)
@@ -661,7 +661,6 @@ class GUI:
             yy = 51 * gy + y
     
     def __draw_peers__(self):
-        # TODO: Move the peers up 1-2px on last row of unit
         xp = 11
         # Uneven 4px top, 3 px bottom
         yp = 4
@@ -764,7 +763,6 @@ class GUI:
         return True                    
 
     def clear_grid(self):
-        """Clear grid of candidates and peers"""
         self.update_loop = False
         self.hide_cand(n="all")
         self.hide_peer(n="all")
@@ -832,7 +830,6 @@ class GUI:
                                 state=state)
 
     def show_peer(self, x, y, n=None):
-        # Define color by grid_lock
         if self.grid_lock[y][x]:
             peers = self.peers_blk
         else:
@@ -864,9 +861,7 @@ class GUI:
     def xy2grid(self, x, y):
         """Given xy geometry coordinates, return the grid location.
             - Returns (x, y)
-            
-            Note:
-             - If x,y are already grid coordinates, (0, 0) is defaulted."""   
+        """   
         # Exclude grid lines on x
         if x > 50:
             x -= 1
@@ -897,7 +892,7 @@ class GUI:
         if x > 411:
             x -= 1
             
-        # Extend grid lines on y
+        # Exclude grid lines on y
         if y > 50:
             y -= 1
         if y > 101:
@@ -954,11 +949,8 @@ class GUI:
 
     def notify(self, text):
         """Display a notification window in top left of grid."""
-        notify = self.grid_gui.create_rectangle(5, 3, 300, 35, fill="grey")
-        
+        notify = self.grid_gui.create_rectangle(5, 3, 300, 35, fill="grey")        
         txt = self.grid_gui.create_text(88, 17, text=text, font=("Arial", 20))
-
-        #close = self.grid_gui.create_image(290, 17, image=self.notify_close)
         
         def delete_notify():
             i = [notify, txt]
@@ -968,7 +960,7 @@ class GUI:
         self.root.after(3000, delete_notify)
 
     def input_string(self):
-        """TopLevel() to provide Input String functionality"""
+        """Input String window."""
         ips = tk.Toplevel(self.root)
         ips.wm_resizable(width=False, height=False)
 
@@ -990,15 +982,13 @@ class GUI:
             
         def howard_gardens():
             """Howard Gardens Sudoku"""
-            None        
+            1==1
             
         file = tk.Menu(ips)
 
         fm = tk.Menu(file, tearoff=0)
         fm.add_command(label="Arto Inkala", command=arto_inkala)
         fm.add_command(label="Al Escargot", command=al_escargo)
-        #fm.add_command(label="Howard Garns - Number Place", 
-        #    command=howard_gardens)
         file.add_cascade(label="Famous", menu=fm)
         
         ips.config(menu=file)
@@ -1034,6 +1024,7 @@ class GUI:
                 except tk.TclError:
                     input.delete("0.0", tk.END)
                     
+                # Action in undo stack
                 input.edit_separator()
                 
             menu = tk.Menu(ips, tearoff=0)
@@ -1051,7 +1042,7 @@ class GUI:
         def btn_event(e=None):
             inp = input.get("0.0", tk.END)
             if len(inp) < 81:
-                # Spaces required due to scope of function in parent method
+                # BUG: Fix spacing issue
                 self.notify("         String length < 81 ")
                 
             ret = self.draw_string(inp)
@@ -1067,13 +1058,11 @@ class GUI:
         ok.grid(row=0, column=0, sticky="SE")
      
     def draw_string(self, string):
-        """Draw input string on grid
-        
-        TODO: Decide on the best behavior for hard numbers.."""
+        """Draw input string on grid."""
         if len(string) <= 1:
             return False
             
-        # Clean string and cast to int
+        # Validate string for int()
         c_str = ""
         for c in string:
             try:
@@ -1084,7 +1073,7 @@ class GUI:
                 c_str += c
         string = str(c_str)
 
-        # Draw string
+        # Draw
         self.clear_grid()
         self.reset_grid()
         step = 0
@@ -1116,8 +1105,7 @@ class GUI:
     # Sudoku Methods
     def generate(self, e=None, string=None):
         self.reset_grid()
-        self.solution = self.sudoku.generate()
-        print(self.solution)
+        self.sudoku.generate()
         
         if string != None:
             for c in string:
@@ -1277,6 +1265,7 @@ Beginner Steps & Tips
             justify="left")
         email_lbl.pack()
         
+        # TODO: Prevent double-click
         github_link = tk.Label(about, 
             text="https://github.com/Tomm-Smith/Sudoku", justify="left", 
             foreground="blue", cursor="hand2")
@@ -1288,10 +1277,9 @@ Beginner Steps & Tips
     def debug_(self):
         #print(self.root.geometry())
         #print(f"grid: {self.grid}")
-        #print("self.vanilla__cands")
         #print("###---------------------------------------------------------------###")
         
-        None 
+        1==1
         
     def print_matrix(self):
         print("  self.grid:", end="")
@@ -1374,13 +1362,21 @@ Beginner Steps & Tips
         print()
         print()
     
-    def show_peers_dbg(self):
+    def _show_peers(self):
         l = [1, 2, 3, 4, 5, 6, 7, 8, 9]
         
         for y in range(9):
             for x in range(9):
                 self.show_peer(x, y, l[x])
             l.insert(0, l.pop(-1))
+        
+    def _solve(self):
+        r = self.sudoku.solve()
+        if r:
+            self.notify("1")
+        else:
+            self.notify("0")
+        self.update_grid()
         
     def trinity(self, e):
         if e.delta > 0:
