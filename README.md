@@ -5,7 +5,7 @@ References:
 <a id="readme-top"></a>
 # Sudoku 0.3.3 [BETA]
 <p align="center">
-  <img src="sudoku-example.jpg" alt="Sudoku GUI Example">
+  <img src="./img/sudoku-example.jpg" alt="Sudoku GUI Example">
 </p>
 
 ## :book: About
