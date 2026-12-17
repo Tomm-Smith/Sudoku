@@ -12,8 +12,9 @@ References:
 Sudoku.
 
 Purpose:<br />
+	- Solve a Sudoku puzzle<br />
 	- Explore custom UI development in tkinter<br />
-	- Setup tools for analysis of sudoku<br />
+	- Establish a good basis for creating higher level tools to analize Sudoku<br />
 	
 <br />
 <div align="center">
