@@ -344,7 +344,10 @@ class GridSelect():
     def destroy(self, e=None):
         """Destroy popup"""
         self.pu.delete(self.pu_img)
-        self.pu.destroy()
+        try:
+            self.pu.destroy()
+        except AttributeError:
+            print("GridSelect::destroy(): Unhandled exception")
         self.wid = None
 
 class GUI:
@@ -994,8 +997,8 @@ class GUI:
         fm = tk.Menu(file, tearoff=0)
         fm.add_command(label="Arto Inkala", command=arto_inkala)
         fm.add_command(label="Al Escargot", command=al_escargo)
-        fm.add_command(label="Howard Garns - Number Place", 
-            command=howard_gardens)
+        #fm.add_command(label="Howard Garns - Number Place", 
+        #    command=howard_gardens)
         file.add_cascade(label="Famous", menu=fm)
         
         ips.config(menu=file)
@@ -1385,7 +1388,7 @@ Beginner Steps & Tips
     def enter_matrix(self):
         """A witty saying proves nothing.
             - Voltaire"""
-        self.hide_peer(all=True)
+        self.hide_peer(n="all")
         
         for i in range(len(self.matrix)):
             if self.neos <= self.neos_max:
@@ -1463,8 +1466,8 @@ Beginner Steps & Tips
         except AttributeError:
             if debug: print("GUI::operator(): unhandled exception")
         self.root.unbind("<MouseWheel>")
-        self.hide_cand(all=True)
-        self.hide_peer(all=True)
+        self.hide_cand(n="all")
+        self.hide_peer(n="all")
         try:
             del self.matrix
         except:
