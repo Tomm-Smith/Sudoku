@@ -236,11 +236,9 @@ class GridSelect():
 
         # callback aa0
         if callback != None:
-            if debug: print("GridSelect::popup(): callback != None - aa0")
             self.callback = callback
-        
+        # trash callback aa0
         if trash_callback != None:
-            if debug: print("GridSelect::popup(): trash_callback != None - aa0")
             self.trash_callback = trash_callback
 
     def click_event(self, e):
@@ -343,7 +341,9 @@ class GridSelect():
             self.pu.delete(self.pu_img)
             self.pu.destroy()
         except AttributeError:
-            print("GridSelect::destroy(): Unhandled exception")
+            print("GridSelect::destroy(): post deconstruct - object deleted")
+        except tk.TclError:
+            print("GridSelect::destroy(): post deconstruct - object deleted")
         self.wid = None
 
 class GUI:
@@ -502,22 +502,27 @@ class GUI:
             self.debug.add_command(label="debug_()", command=self.debug_)
             self.debug.add_command(label="print_matrix()", 
                 command=self.print_matrix)
+            self.debug.add_separator()
+            self.debug.add_command(label="forge()",
+                command=self.forge)
+            self.debug.add_separator()
             self.debug.add_command(label="update_grid()", 
                 command=self.update_grid)
+            self.debug.add_command(label="clear_grid()",
+                command=self.clear_grid)
             self.debug.add_command(label="reset_grid()", 
                 command=self.reset_grid)
             self.debug.add_separator()
-            self.debug.add_command(label="clear_grid()",
-                command=self.clear_grid)
-            self.debug.add_command(label="show_cand(all)",
+            self.debug.add_command(label="show_cand()",
                 command=lambda : self.show_cand(all=True))
-            self.debug.add_command(label="hide_cand(all)",
-                command=lambda : self.hide_cand(all=True))
-            self.debug.add_command(label="show_peers_dbg()",
-                command=self.show_peers_dbg)
-            self.debug.add_command(label="hide_peer(all)",
-                command=lambda : self.hide_peer(all=True))
+            self.debug.add_command(label="hide_cand()",
+                command=lambda : self.hide_cand(n="all"))
+            self.debug.add_command(label="_show_peers()",
+                command=self._show_peers)
+            self.debug.add_command(label="hide_peer()",
+                command=lambda : self.hide_peer(n="all"))
             self.debug.add_separator()
+            self.debug.add_command(label="_solve()", command=self._solve)
             self.debug.add_command(label="neo()",
                 command=self.neo)
             self.debug.add_command(label="operator()",
@@ -743,26 +748,16 @@ class GUI:
                 if self.grid[y][x] != 0:
                     self.show_peer(x, y)
 
-    def clear_unit(self, x, y, type=None):
-        if type == "cand":
-            for i in range(9):
-                self.hide_cand(x, y, cell=True)
-            return True
-        
-        elif type == "peer":
-            self.hide_peer(x, y)
-            return True
-
-        for i in range(9):
-            self.hide_cand(x, y, cell=True)
-        self.hide_peer(x, y)
-        return True                    
-
     def clear_grid(self):
         self.update_loop = False
         self.hide_cand(n="all")
         self.hide_peer(n="all")
 
+    def forge(self):
+        self.reset_grid()
+        self.update_grid()
+        return
+        
     def toggle_cand(self, x, y, n=None):
         xy = self.xy2grid(x, y)
         state = self.grid_gui.itemcget(self.candidates[xy[1]][xy[0]][n-1], \
@@ -921,8 +916,6 @@ class GUI:
         
         xx = math.floor(x / self.block_w)
         yy = math.floor(y / self.block_h)
-        
-        if debug: print(f"GUI::xy2grid(): x{xx}y{yy}")
             
         return (xx, yy)
     
@@ -1275,7 +1268,7 @@ Beginner Steps & Tips
         #print(f"grid: {self.grid}")
         #print("###---------------------------------------------------------------###")
         
-        None 
+        1==1
         
     def print_matrix(self):
         print("  self.grid:", end="")
@@ -1357,14 +1350,22 @@ Beginner Steps & Tips
             print(f"{i} ", end="")
         print()
         print()
-    
-    def show_peers_dbg(self):
+
+    def _show_peers(self):
         l = [1, 2, 3, 4, 5, 6, 7, 8, 9]
         
         for y in range(9):
             for x in range(9):
                 self.show_peer(x, y, l[x])
             l.insert(0, l.pop(-1))
+        
+    def _solve(self):
+        r = self.sudoku.solve()
+        if r:
+            self.notify("1")
+        else:
+            self.notify("0")
+        self.update_grid()
         
     def trinity(self, e):
         if e.delta > 0:
