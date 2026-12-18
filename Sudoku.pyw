@@ -214,6 +214,7 @@ class GridSelect():
                             bd=0, highlightthickness=0)
                             
         self.pu.bind("<Button-1>", self.click_event)
+        self.pu.bind("<Button-3>", self.click_event)
         self.pu.bind("<Motion>", self.highlight_block)
         self.pu.bind("<Escape>", self.destroy)
         
@@ -221,11 +222,15 @@ class GridSelect():
         x = e.x + 23
         y = e.y + 15
         
-        # Prevent East-South side fall off canvas
+        # Prevent North-East-South side from falling off canvas
         root_w = self.grid.winfo_width()
         root_h = self.grid.winfo_height()
+        
         if (e.x + self.width) > root_w:
             x = e.x - (self.width / 2) + 4
+        
+        if e.y < 16:
+            y += 16
         
         if (e.y + self.height) > root_h:
             y = e.y - (self.height / 2) + 4
@@ -477,6 +482,8 @@ class GUI:
                                       onvalue=True,
                                       offvalue=False,
                                       command=self.sticky_toggle)
+        
+        
         if debug:
             self.ls = tk.Menu(self.settings, tearoff=0)
             self.ls.add_command(label="1x", command=None)
