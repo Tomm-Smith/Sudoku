@@ -236,11 +236,9 @@ class GridSelect():
 
         # callback aa0
         if callback != None:
-            if debug: print("GridSelect::popup(): callback != None - aa0")
             self.callback = callback
-        
+        # trash callback aa0
         if trash_callback != None:
-            if debug: print("GridSelect::popup(): trash_callback != None - aa0")
             self.trash_callback = trash_callback
 
     def click_event(self, e):
@@ -505,6 +503,9 @@ class GUI:
             self.debug.add_command(label="print_matrix()", 
                 command=self.print_matrix)
             self.debug.add_separator()
+            self.debug.add_command(label="forge()",
+                command=self.forge)
+            self.debug.add_separator()
             self.debug.add_command(label="update_grid()", 
                 command=self.update_grid)
             self.debug.add_command(label="clear_grid()",
@@ -747,26 +748,16 @@ class GUI:
                 if self.grid[y][x] != 0:
                     self.show_peer(x, y)
 
-    def clear_unit(self, x, y, type=None):
-        if type == "cand":
-            for i in range(9):
-                self.hide_cand(x, y, cell=True)
-            return True
-        
-        elif type == "peer":
-            self.hide_peer(x, y)
-            return True
-
-        for i in range(9):
-            self.hide_cand(x, y, cell=True)
-        self.hide_peer(x, y)
-        return True                    
-
     def clear_grid(self):
         self.update_loop = False
         self.hide_cand(n="all")
         self.hide_peer(n="all")
 
+    def forge(self):
+        self.reset_grid()
+        self.update_grid()
+        return
+        
     def toggle_cand(self, x, y, n=None):
         xy = self.xy2grid(x, y)
         state = self.grid_gui.itemcget(self.candidates[xy[1]][xy[0]][n-1], \
@@ -925,8 +916,6 @@ class GUI:
         
         xx = math.floor(x / self.block_w)
         yy = math.floor(y / self.block_h)
-        
-        if debug: print(f"GUI::xy2grid(): x{xx}y{yy}")
             
         return (xx, yy)
     
@@ -1361,7 +1350,7 @@ Beginner Steps & Tips
             print(f"{i} ", end="")
         print()
         print()
-    
+
     def _show_peers(self):
         l = [1, 2, 3, 4, 5, 6, 7, 8, 9]
         
